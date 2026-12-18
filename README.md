@@ -4,19 +4,19 @@
 
 A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. A opção de servidor pode recorrer à chave de sessão das definições se o provedor falhar.
 
-### Usar exclusivamente a sua chave OpenAI
+### Usar exclusivamente a sua chave
 
-1. Após analisar o formulário, abra **OpenAI · minha chave** na etapa 2 e introduza a chave no campo protegido.
+1. Após analisar o formulário, escolha **A minha chave** na etapa 2, seleccione o provedor (OpenAI, Anthropic Claude, Google Gemini, Compatível OpenAI, DeepL, Microsoft Translator, Google Cloud Translation ou LibreTranslate) e introduza a chave no campo protegido. O Microsoft Translator pede também a região do Azure.
 2. Para reutilizá-la, abra **Guardar ou desbloquear neste dispositivo**, escolha uma senha exclusiva de pelo menos 12 caracteres e clique em **Guardar chave**. Ao reabrir o painel, use a senha e **Desbloquear chave**. A cópia cifrada (AES-GCM, PBKDF2-SHA256) fica no armazenamento local do suplemento, fora do ficheiro. Perder a senha ou limpar os dados locais exige voltar a introduzir a chave. Use **Apagar chave guardada** para remover a cópia local.
-3. **Testar chave** envia apenas a palavra «Water» para tradução e pode gerar um pequeno custo. **Continuar com a minha chave** abre a estimativa antes de enviar o formulário.
-4. Neste modo, o servidor do suplemento recebe a chave por HTTPS em cada pedido e encaminha-o à OpenAI sem guardar a chave nem tentar a do servidor. Esta chave é independente das definições de recuperação dos outros modos. Use apenas numa instalação de confiança.
+3. **Testar chave** envia apenas a palavra «Water» para tradução e pode gerar um pequeno custo. **Continuar** abre a estimativa antes de enviar o formulário.
+4. Neste modo, o servidor do suplemento recebe a chave por HTTPS em cada pedido e encaminha-o ao provedor escolhido sem guardar a chave nem tentar a do servidor. Esta chave é independente das definições de recuperação dos outros modos. Use apenas numa instalação de confiança.
 
 Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
 
 ## Tradução gratuita sem chave
 
 1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, clique em **Continuar grátis com MyMemory**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
+2. Em **Configurar**, escolha **Grátis · MyMemory** e clique em **Continuar**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
 3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
 4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
 
@@ -367,7 +367,7 @@ O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a análise, co
 
 1. Seleccione uma célula ou intervalo com texto.
 2. Escolha os idiomas de origem e destino.
-3. No modo **Selecção**, clique em **Analisar selecção**. Configure o provedor, clique em **Continuar com este serviço** e depois em **Traduzir**.
+3. No modo **Selecção**, clique em **Analisar selecção**. Escolha como traduzir, clique em **Continuar** e depois em **Traduzir**.
 4. Reveja e edite as propostas.
 5. Clique em **Aplicar traduções**.
 
@@ -407,7 +407,7 @@ O ficheiro de referência é lido localmente no painel do Excel e não é enviad
 2. Escolha, por exemplo, `English` → `Portuguese`.
 3. Mantenha `survey` e `choices` seleccionadas.
 4. Clique em **Analisar estrutura** para verificar quantas células serão processadas.
-5. Clique em **Analisar XLSForm**, escolha o provedor e avance para **Continuar com este serviço** e **Traduzir**.
+5. Clique em **Analisar XLSForm**, escolha como traduzir e avance para **Continuar** e **Traduzir**.
 6. Reveja e edite as traduções propostas.
 7. Clique em **Aplicar traduções**.
 

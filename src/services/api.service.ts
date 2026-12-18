@@ -1,3 +1,4 @@
+import { parseProviderCatalog, PROVIDER_LABELS } from "../utils/providers";
 import { translateFree } from "./mymemory.service";
 import type { ProviderName, TranslationRequest, TranslationResponse, UserCredentials } from "../types";
 
@@ -79,7 +80,7 @@ async function parseResponse(response: Response, personal = false): Promise<Tran
     const reason = payload.reason ?? (response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "UPSTREAM" : "");
     const description = failures[reason]?.[en ? 1 : 0];
     const label = personal ? (en ? "personal key" : "chave pessoal") : (en ? "server key" : "chave do servidor");
-    const provider = payload.provider === "openai" ? "OpenAI" : payload.provider;
+    const provider = payload.provider ? PROVIDER_LABELS[payload.provider] ?? payload.provider : undefined;
     let detail = description || payload.error || `HTTP ${response.status}`;
     if (payload.provider === "openai" && payload.reason === "BILLING") {
       detail = personal
@@ -98,12 +99,14 @@ async function parseResponse(response: Response, personal = false): Promise<Tran
 
 export async function translateBatch(request: TranslationRequest): Promise<TranslationResponse> {
   if (request.personalOnly) {
+    const en = document.documentElement.lang === "en";
     const invalid = () => new TranslationFailure(
-      document.documentElement.lang === "en" ? "Could not confirm your personal OpenAI key." : "Não foi possível confirmar a chave pessoal da OpenAI.",
-      { provider: "openai", reason: "INVALID_RESPONSE" }, true);
-    if (request.provider !== "openai" || !request.userCredentials?.apiKey.trim()) throw invalid();
+      en ? "Could not confirm your personal key." : "Não foi possível confirmar a sua chave pessoal.",
+      { provider: request.provider, reason: "INVALID_RESPONSE" }, true);
+    if (request.provider === "auto" || request.provider === "mymemory" || request.provider === "mock"
+      || !request.userCredentials?.apiKey.trim()) throw invalid();
     const result = await parseResponse(await postTranslation(request), true);
-    if (result.provider !== "openai" || result.credentialSource !== "user") throw invalid();
+    if (result.provider !== request.provider || result.credentialSource !== "user") throw invalid();
     return result;
   }
   if (request.provider === "mymemory") {
@@ -130,4 +133,14 @@ export async function getProviderStatus(): Promise<Record<string, boolean>> {
   if (!response.ok) return {};
   const payload = await response.json() as { configured?: Record<string, boolean> };
   return payload.configured || {};
+}
+
+export async function getProviderCatalog(): Promise<ReturnType<typeof parseProviderCatalog> | null> {
+  try {
+    const response = await fetch("/api/providers");
+    if (!response.ok) return null;
+    return parseProviderCatalog(await response.json());
+  } catch {
+    return null;
+  }
 }

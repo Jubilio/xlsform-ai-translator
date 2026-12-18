@@ -39,7 +39,8 @@ button, select, input, textarea { font: inherit; }
 .grid { display: grid; gap: 10px; }
 .two-columns { grid-template-columns: 1fr 1fr; }
 label { display: block; color: #34434d; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
-select, textarea, input[type="text"], input[type="password"] {
+/* The HTML minifier drops type="text", so untyped inputs need the same rule. */
+select, textarea, input:not([type]), input[type="text"], input[type="password"] {
   display: block; width: 100%; margin-top: 5px; border: 1px solid #c9d5d9;
   border-radius: 7px; padding: 8px; background: white; color: #17212b;
 }
@@ -47,7 +48,7 @@ input[type="file"] {
   display: block; width: 100%; margin-top: 5px; border: 1px dashed #aebfc4;
   border-radius: 7px; padding: 8px; background: #f8fafb; color: #34434d;
 }
-select:focus, textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
+select:focus, textarea:focus, input:not([type]):focus, input[type="text"]:focus, input[type="password"]:focus {
   outline: 2px solid rgba(23, 107, 98, .25); border-color: #176b62;
 }
 .checkbox-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -177,7 +178,6 @@ summary { cursor: pointer; color: #10564f; padding: 16px 0; }
 #recovery a { color: #10564f; padding: 12px 0; text-align: center; }
 #workflow details[open] { padding-bottom: 12px; }
 #workflow #extra-options { border-top: 0; }
-#workflow #free-hint { margin: 8px 0 16px; }
 
 #workflow #scope .modes { margin-bottom: 12px; }
 @media (max-height: 700px) {
@@ -186,3 +186,22 @@ summary { cursor: pointer; color: #10564f; padding: 16px 0; }
   #scope .route { margin-bottom: 8px; }
 }
 #scope .button, .sticky-actions { position: sticky; bottom: 0; }
+
+/* Service choice in step 2: three options, then the panel for the chosen one. */
+.service-choice { border: 0; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.service-choice legend { font-weight: 700; color: #34434d; padding: 0; margin-bottom: 8px; }
+.service-option {
+  margin: 0;
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; min-height: 44px;
+  border: 1px solid #d5dfe2; border-radius: 8px; background: white; cursor: pointer;
+}
+.service-option:hover { border-color: #9fc3bd; }
+.service-option.selected { border-color: #176b62; background: #f1f8f6; box-shadow: inset 3px 0 0 #176b62; }
+.service-option input { margin: 3px 0 0; width: 16px; height: 16px; flex: none; accent-color: #176b62; }
+.service-option > span { display: grid; gap: 2px; min-width: 0; }
+.service-option strong { color: #17212b; }
+.service-option .small { font-weight: 400; color: #586570; line-height: 1.4; }
+.service-option:has(input:focus-visible) { outline: 2px solid rgba(23, 107, 98, .35); outline-offset: 2px; }
+.service-panel { border-left: 2px solid #d5dfe2; padding: 4px 0 4px 12px; margin: 4px 0 8px; }
+.service-panel label { display: block; }
+.service-panel #key-result:empty, .service-panel #server-status:empty { display: none; }

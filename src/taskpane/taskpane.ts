@@ -1,7 +1,7 @@
 import "./taskpane.css";
 import { estimate, parseGlossary, prepare, remember, type Memory } from "../services/assistant";
 import { saveKey, unlockKey, hasSavedKey, deleteSavedKey } from "../services/key-vault";
-import { translateBatch, TranslationFailure } from "../services/api.service";
+import { getProviderCatalog, translateBatch, TranslationFailure } from "../services/api.service";
 import {
   addLanguagesToXLSForm,
   applyTranslationPlan,
@@ -30,6 +30,7 @@ import type {
   XLSFormValidationIssue
 } from "../types";
 import { LLM_PROVIDERS, SERVER_PROVIDERS } from "../types";
+import { PROVIDER_GROUPS, PROVIDER_LABELS } from "../utils/providers";
 
 const LANGUAGES: LanguageOption[] = [
   { name: "English", code: "en", headerName: "English" },
@@ -65,13 +66,28 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     translate: "Traduzir",
     review: "Rever",
     custom: "Glossário personalizado · um par por linha",
-    termHelp: "Use original = tradução. Correspondências exactas são locais. A OpenAI também recebe os termos como orientação.",
+    termHelp: "Use original = tradução. Correspondências exactas são locais. Os modelos de IA recebem os restantes termos como orientação; nos outros serviços ficam protegidos.",
     memory: "Reutilizar traduções aprovadas nesta sessão",
     forget: "Limpar memória da sessão",
     forgot: "Memória limpa.",
-    personalTitle: "OpenAI · minha chave",
-    personalInput: "Chave pessoal da OpenAI",
-    personalRoute: "O servidor encaminha o pedido à OpenAI usando apenas a sua chave. A sua conta da API paga a utilização.",
+    serviceLegend: "Como quer traduzir?",
+    freeTitle: "Grátis · MyMemory",
+    serverTitle: "Serviço do servidor",
+    serverHint: "Usa as chaves configuradas pelo administrador. Nada é cobrado na sua conta.",
+    personalTitle: "A minha chave",
+    personalHint: "Use a sua conta num serviço de IA ou de tradução. A sua conta paga a utilização.",
+    personalInput: "Chave de API",
+    personalRoute: "O servidor encaminha o pedido a {provider} usando apenas a sua chave, sem a guardar.",
+    groupAI: "Modelos de IA · seguem glossário e variante",
+    groupMachine: "Tradução automática",
+    groupTest: "Teste",
+    demoProvider: "Demonstração sem API",
+    defaultTag: "padrão",
+    serverNone: "O servidor não tem provedores configurados. Escolha «A minha chave» ou a demonstração.",
+    serverUnknown: "Não foi possível obter a lista do servidor. São mostrados todos os provedores.",
+    compatibleProvider: "Compatível OpenAI (OpenRouter, Mistral, Ollama…)",
+    azureRegion: "Região do Azure",
+    missingRegion: "Introduza a região do Azure.",
     storageTitle: "Guardar ou desbloquear neste dispositivo",
     storageHelp: "Crie uma senha diferente da chave. Ao reabrir o suplemento, use a senha para desbloquear a cópia cifrada. Se a perder, apague a cópia e guarde a chave de novo.",
     passwordLabel: "Senha local (mínimo 12 caracteres)",
@@ -82,19 +98,18 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     unlockFail: "Verifique a senha e tente desbloquear novamente.",
     deleteFail: "Não foi possível apagar a chave.",
     testCost: "O teste traduz apenas «Water», sem dados do Excel. Pode ter um pequeno custo.",
-    testKey: "Testar chave", testingKey: "A testar a chave…", testOK: "Teste concluído. A OpenAI traduziu com a sua chave.",
-    testFail: "Não foi possível validar a resposta da OpenAI.",
+    testKey: "Testar chave", testingKey: "A testar a chave…", testOK: "Teste concluído. {provider} traduziu com a sua chave.",
+    testFail: "Não foi possível validar a resposta de {provider}.",
     personalStart: "Continuar com a minha chave", missingKey: "Introduza ou desbloqueie a sua chave.",
     startFree: "Continuar grátis com MyMemory",
     freeHint: "Sem chave. Reveja o resumo antes de enviar. Não use dados confidenciais.",
-    otherProviders: "OpenAI, outros serviços e demonstração",
     extraOptions: "Glossário, memória e variante",
     optionalCost: "Calcular custo (opcional)",
     changeKey: "Configurar chave pessoal",
     resume: "Voltar à tradução",
     keyRoute: "O serviço usa primeiro a chave do servidor. Se falhar, pode usar a chave pessoal desta sessão e gerar custos na sua conta.",
     billing: "Consultar facturação da API OpenAI",
-    prepare: "Continuar com este serviço",
+    prepare: "Continuar",
     back: "Voltar",
     duplicates: "Textos repetidos",
     outRate: "USD por milhão de tokens de saída",
@@ -130,13 +145,9 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     localeNeutralPortuguese: "Português neutro",
     localeProfessional: "Neutra/profissional",
     provider: "Provedor",
-    providerServer: "Usar serviço predefinido do servidor",
-    freeProvider: "MyMemory · grátis sem chave",
     freeNotice: "Ao traduzir, envia os textos directamente ao MyMemory pela Internet. Não envie dados pessoais ou confidenciais. Limite anónimo de 5.000 caracteres por dia. A variante regional não é garantida.",
     freeSource: "O MyMemory requer um idioma de origem. Volte à análise e escolha o idioma.",
     freeLimit: "O pedido excede 5.000 caracteres. Seleccione menos células ou escolha outro provedor.",
-    providerDemo: "Demonstração sem API",
-    compatibleProvider: "Compatível OpenAI (OpenRouter, Mistral, Ollama…)",
     xlsformOptions: "Opções XLSForm",
     useGlossary: "Usar glossário humanitário",
     overwriteExisting: "Substituir traduções existentes",
@@ -247,13 +258,28 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     translate: "Translate",
     review: "Review",
     custom: "Custom glossary · one pair per line",
-    termHelp: "Use original = translation. Exact matches stay local. OpenAI also receives the terms as guidance.",
+    termHelp: "Use original = translation. Exact matches stay local. AI models receive the other terms as guidance; other services keep them protected.",
     memory: "Reuse approved translations in this session",
     forget: "Clear session memory",
     forgot: "Memory cleared.",
-    personalTitle: "OpenAI · my key",
-    personalInput: "Personal OpenAI key",
-    personalRoute: "The server forwards requests to OpenAI using only your key. Your API account pays for usage.",
+    serviceLegend: "How do you want to translate?",
+    freeTitle: "Free · MyMemory",
+    serverTitle: "Server service",
+    serverHint: "Uses the keys set up by the administrator. Nothing is charged to your account.",
+    personalTitle: "My own key",
+    personalHint: "Use your account with an AI or translation service. Your account pays for usage.",
+    personalInput: "API key",
+    personalRoute: "The server forwards requests to {provider} using only your key, without storing it.",
+    groupAI: "AI models · follow glossary and style",
+    groupMachine: "Machine translation",
+    groupTest: "Test",
+    demoProvider: "Demo without API",
+    defaultTag: "default",
+    serverNone: "The server has no providers set up. Choose “My own key” or the demo.",
+    serverUnknown: "Could not load the server's list. All providers are shown.",
+    compatibleProvider: "OpenAI-compatible (OpenRouter, Mistral, Ollama…)",
+    azureRegion: "Azure region",
+    missingRegion: "Enter the Azure region.",
     storageTitle: "Save or unlock on this device",
     storageHelp: "Choose a password different from your key. Unlock the encrypted copy with this password when reopening the add-in. If lost, delete the copy and save your key again.",
     passwordLabel: "Local password (at least 12 characters)",
@@ -264,19 +290,18 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     unlockFail: "Check your password and try unlocking again.",
     deleteFail: "Could not delete the key.",
     testCost: "The test translates only “Water” without Excel data. A small charge may apply.",
-    testKey: "Test key", testingKey: "Testing key…", testOK: "Test passed. OpenAI translated using your key.",
-    testFail: "Could not validate the OpenAI response.",
+    testKey: "Test key", testingKey: "Testing key…", testOK: "Test passed. {provider} translated using your key.",
+    testFail: "Could not validate the response from {provider}.",
     personalStart: "Continue with my key", missingKey: "Enter or unlock your key.",
     startFree: "Continue free with MyMemory",
     freeHint: "No key needed. Review before sending. Do not use confidential data.",
-    otherProviders: "OpenAI, other services and demo",
     extraOptions: "Glossary, memory and language style",
     optionalCost: "Estimate cost (optional)",
     changeKey: "Configure personal key",
     resume: "Return to translation",
     keyRoute: "The server key is tried first. If it fails, the personal key for this session may be used and charged.",
     billing: "Check OpenAI API billing",
-    prepare: "Continue with this service",
+    prepare: "Continue",
     back: "Back",
     duplicates: "Repeated texts",
     outRate: "USD per million output tokens",
@@ -312,13 +337,9 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     localeNeutralPortuguese: "Neutral Portuguese",
     localeProfessional: "Neutral/professional",
     provider: "Provider",
-    providerServer: "Configured on the server",
-    freeProvider: "MyMemory · free without a key",
     freeNotice: "Translating sends text directly to MyMemory online. Do not send personal or confidential data. Anonymous limit of 5,000 characters per day. Regional variants are not guaranteed.",
     freeSource: "MyMemory needs a source language. Go back to analysis and select one.",
     freeLimit: "Over 5,000 characters. Select fewer cells or choose another provider.",
-    providerDemo: "Demo without API",
-    compatibleProvider: "OpenAI-compatible (OpenRouter, Mistral, Ollama…)",
     xlsformOptions: "XLSForm options",
     useGlossary: "Use humanitarian glossary",
     overwriteExisting: "Replace existing translations",
@@ -542,6 +563,7 @@ function applyInterfaceLanguage(language: InterfaceLanguage): void {
     const key = node.dataset.i18nPlaceholder;
     if (key) node.placeholder = t(key);
   });
+  renderProviderPickers();
 
   const settingsButton = element<HTMLButtonElement>("settings-button");
   settingsButton.title = t("settingsButton");
@@ -768,6 +790,111 @@ let analysed: TranslationPlan | null = null;
 let quote: Awaited<ReturnType<typeof makeQuote>> | null = null;
 let direction = "";
 
+type ServiceMode = "free" | "server" | "personal";
+let chosenMode: ServiceMode | null = null;
+let serverCatalog: Awaited<ReturnType<typeof getProviderCatalog>> = null;
+let serverCatalogFailed = false;
+// Personal keys typed in this session, one per provider, never written to the workbook.
+const personalKeys = new Map<ProviderName, string>();
+
+function providerLabel(name: ProviderName): string {
+  if (name === "compatible") return t("compatibleProvider");
+  if (name === "mock") return t("demoProvider");
+  return PROVIDER_LABELS[name] ?? name;
+}
+
+function serviceMode(): ServiceMode {
+  const value = document.querySelector<HTMLInputElement>('input[name="service-mode"]:checked')?.value;
+  return value === "server" || value === "personal" ? value : "free";
+}
+
+function setServiceMode(mode: ServiceMode): void {
+  const radio = document.querySelector<HTMLInputElement>(`input[name="service-mode"][value="${mode}"]`);
+  if (radio) radio.checked = true;
+  refreshServicePanels();
+}
+
+function refreshServicePanels(): void {
+  const mode = serviceMode();
+  element("server-panel").hidden = mode !== "server";
+  element("personal-panel").hidden = mode !== "personal";
+  document.querySelectorAll<HTMLLabelElement>(".service-option").forEach((option) => {
+    option.classList.toggle("selected", Boolean(option.querySelector<HTMLInputElement>("input")?.checked));
+  });
+  refreshPersonalProvider();
+}
+
+function fillSelect(select: HTMLSelectElement, groups: Array<{ label: string; options: ProviderName[] }>, preferred: string[]): void {
+  select.replaceChildren(...groups.filter((group) => group.options.length).map((group) => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.label;
+    for (const name of group.options) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = providerLabel(name)
+        + (select.id === "provider" && serverCatalog?.defaultProvider === name ? ` · ${t("defaultTag")}` : "");
+      optgroup.appendChild(option);
+    }
+    return optgroup;
+  }));
+  const values = new Set(Array.from(select.options, (option) => option.value));
+  const match = preferred.find((value) => values.has(value));
+  if (match) select.value = match;
+}
+
+function renderProviderPickers(): void {
+  const personal = element<HTMLSelectElement>("personal-provider");
+  fillSelect(personal, PROVIDER_GROUPS.map((group) => ({ label: t(group.label), options: [...group.providers] })),
+    [personal.value, "openai"]);
+
+  const server = element<HTMLSelectElement>("provider");
+  const configured = serverCatalog
+    ? new Set(serverCatalog.providers.filter((entry) => entry.configured).map((entry) => entry.name))
+    : null;
+  fillSelect(server, [
+    ...PROVIDER_GROUPS.map((group) => ({
+      label: t(group.label),
+      options: group.providers.filter((name) => !configured || configured.has(name))
+    })),
+    { label: t("groupTest"), options: ["mock" as ProviderName] }
+  ], [server.value, serverCatalog?.defaultProvider ?? ""]);
+  const realProviders = Array.from(server.options).filter((option) => option.value !== "mock").length;
+  element("server-status").textContent = serverCatalogFailed ? t("serverUnknown") : realProviders ? "" : t("serverNone");
+  refreshPersonalProvider();
+}
+
+async function loadServerCatalog(): Promise<void> {
+  const catalog = await getProviderCatalog();
+  serverCatalog = catalog;
+  serverCatalogFailed = !catalog;
+  renderProviderPickers();
+  const hasServerProvider = Array.from(element<HTMLSelectElement>("provider").options).some((option) => option.value !== "mock");
+  // With automatic source detection MyMemory is unavailable, so steer to whatever can actually translate.
+  if (!chosenMode && serviceMode() === "server" && !hasServerProvider) setServiceMode("personal");
+}
+
+function selectedPersonalProvider(): ProviderName {
+  return (element<HTMLSelectElement>("personal-provider").value || "openai") as ProviderName;
+}
+
+function refreshPersonalProvider(): void {
+  const provider = selectedPersonalProvider();
+  element("personal-route").textContent = t("personalRoute", { provider: providerLabel(provider) });
+  element("direct-region-row").hidden = provider !== "microsoft";
+  const key = input("direct-key");
+  if (key.dataset.provider !== provider) {
+    key.dataset.provider = provider;
+    key.value = personalKeys.get(provider) ?? "";
+    element("key-result").textContent = "";
+  }
+}
+
+function personalCredentials(provider: ProviderName): { apiKey: string; region?: string } {
+  const apiKey = input("direct-key").value.trim();
+  const region = input("direct-region").value.trim();
+  return { apiKey, ...(provider === "microsoft" && region ? { region } : {}) };
+}
+
 function step(number: number): void {
   stage = number;
   ["scope", "config", "quote"].forEach((id, index) => {
@@ -788,9 +915,10 @@ function step(number: number): void {
   }
   if (number === 2 && analysed) {
     const automatic = input("source-language").value === "auto";
-    element("free-start").hidden = automatic;
-    element("free-hint").hidden = automatic;
-    if (automatic) element<HTMLDetailsElement>("provider-options").open = true;
+    element("service-free").hidden = automatic;
+    if (!chosenMode || (automatic && chosenMode === "free")) setServiceMode(automatic ? "server" : "free");
+    else setServiceMode(chosenMode);
+    void loadServerCatalog();
     const unique = new Set(analysed.jobs.map(job => job.original)).size;
     element("analysis").textContent = direction + "\n" + t("analysis", {
       cells: analysed.jobs.length, skip: analysed.skipped, unique, dup: analysed.jobs.length - unique
@@ -812,10 +940,13 @@ function acceptAnalysis(plan: TranslationPlan): void {
   step(2);
 }
 
-async function makeQuote(plan: TranslationPlan, freeRequested = false, personalOnly = false) {
+async function makeQuote(plan: TranslationPlan, mode: ServiceMode) {
   const source = selectedLanguage("source-language");
   const target = selectedLanguage("target-language");
-  let provider: ProviderName = personalOnly ? "openai" : freeRequested ? "mymemory" : input("provider").value as ProviderName;
+  const personalOnly = mode === "personal";
+  let provider: ProviderName = mode === "free" ? "mymemory"
+    : (element<HTMLSelectElement>(personalOnly ? "personal-provider" : "provider").value || "mock") as ProviderName;
+  const credentials = personalOnly ? personalCredentials(provider) : undefined;
   let custom: Record<string, string>;
   try {
     custom = parseGlossary(input("terms").value);
@@ -848,7 +979,7 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false, personalO
   const incoming = Math.ceil(payloadLength / 4) + batches.length * 200;
   const outgoing = Math.ceil(prepared.characters / 4) + prepared.requests.length * 16;
   const completed = new Set<number>();
-  return { ...prepared, personalOnly, provider, source, target, glossary, localeStyle, context, enabled, batches, completed, incoming, outgoing };
+  return { ...prepared, personalOnly, credentials, provider, source, target, glossary, localeStyle, context, enabled, batches, completed, incoming, outgoing };
 }
 
 function showQuote(data: NonNullable<typeof quote>): void {
@@ -861,7 +992,9 @@ function showQuote(data: NonNullable<typeof quote>): void {
   const tokens = LLM_PROVIDERS.includes(provider);
   const free = provider === "mock" || provider === "mymemory" || !requests.length;
   element("free-notice").hidden = provider !== "mymemory" || !requests.length;
-  element("quote-title").textContent = requests.length ? (data.personalOnly ? t("personalTitle") : provider.toUpperCase()) + " · " + direction : t("local");
+  element("quote-title").textContent = requests.length
+    ? [providerLabel(provider), ...(data.personalOnly ? [t("personalTitle")] : []), direction].join(" · ")
+    : t("local");
   element("stats").textContent = t("stats", { hits, matches, count: requests.length, chars: characters });
   element("repetitions").hidden = !data.duplicates;
   const list = element("repeat-list");
@@ -873,7 +1006,7 @@ function showQuote(data: NonNullable<typeof quote>): void {
     list.appendChild(li);
   }
   element("prices").hidden = free;
-  element("key-route").textContent = t(data.personalOnly ? "personalRoute" : "keyRoute");
+  element("key-route").textContent = data.personalOnly ? t("personalRoute", { provider: providerLabel(provider) }) : t("keyRoute");
   element("key-route").hidden = free;
   element("out-label").hidden = !tokens;
   element("unit").textContent = t(tokens ? "inRate" : "charRate");
@@ -933,7 +1066,7 @@ async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quo
     try {
       response = await translateWithRetry({
         provider,
-        ...(data.personalOnly ? { personalOnly: true, userCredentials: { apiKey: input("direct-key").value.trim() } } : {}),
+        ...(data.personalOnly && data.credentials ? { personalOnly: true, userCredentials: data.credentials } : {}),
         sourceLanguage: source.name,
         sourceCode: source.code,
         targetLanguage: target.name,
@@ -1328,6 +1461,7 @@ Office.onReady((info) => {
   });
 
   step(1);
+  void loadServerCatalog();
   element("workflow").addEventListener("change", refreshWorkflow);
   element("terms").addEventListener("input", () => dictionaries.set(direction, input("terms").value));
   element("provider").addEventListener("change", () => {
@@ -1343,48 +1477,80 @@ Office.onReady((info) => {
   const result = element("key-result");
   const syncStorage = () => {
     let saved = false;
-    try { saved = hasSavedKey(); } catch { /* Manual entry still works. */ }
+    try { saved = hasSavedKey(selectedPersonalProvider()); } catch { /* Manual entry still works. */ }
     element("key-save").hidden = saved;
     element("key-unlock").hidden = element("key-delete").hidden = !saved;
     return saved;
   };
   element<HTMLDetailsElement>("key-storage").open = syncStorage();
-  key.addEventListener("input", () => { result.textContent = ""; });
+  document.querySelectorAll<HTMLInputElement>('input[name="service-mode"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      chosenMode = serviceMode();
+      refreshServicePanels();
+    });
+  });
+  element("personal-provider").addEventListener("change", () => {
+    refreshPersonalProvider();
+    element<HTMLDetailsElement>("key-storage").open = syncStorage();
+    input("rate").value = "";
+    input("out-rate").value = "";
+  });
+  key.addEventListener("input", () => {
+    result.textContent = "";
+    personalKeys.set(selectedPersonalProvider(), key.value);
+  });
+  const requirePersonalKey = (): boolean => {
+    const provider = selectedPersonalProvider();
+    if (!key.value.trim()) {
+      result.textContent = t("missingKey");
+      key.focus();
+      return false;
+    }
+    if (provider === "microsoft" && !input("direct-region").value.trim()) {
+      result.textContent = t("missingRegion");
+      input("direct-region").focus();
+      return false;
+    }
+    return true;
+  };
   for (const action of ["save", "unlock", "delete", "test"]) {
     element("key-" + action).addEventListener("click", async () => {
       if (busy) return;
+      const provider = selectedPersonalProvider();
       const apiKey = key.value.trim();
-      if (!apiKey && (action === "test" || action === "save")) {
-        result.textContent = t("missingKey");
-        key.focus();
+      if ((action === "test" && !requirePersonalKey()) || (action === "save" && !apiKey)) {
+        if (action === "save") { result.textContent = t("missingKey"); key.focus(); }
         return;
       }
       setBusy(true);
       result.textContent = "";
       try {
         if (action === "save") {
-          await saveKey(apiKey, password.value);
+          await saveKey(apiKey, password.value, provider);
           result.textContent = t("savedLocal");
         } else if (action === "unlock") {
-          key.value = await unlockKey(password.value);
+          key.value = await unlockKey(password.value, provider);
+          personalKeys.set(provider, key.value);
           result.textContent = t("unlocked");
         } else if (action === "delete") {
-          deleteSavedKey();
+          deleteSavedKey(provider);
           key.value = "";
+          personalKeys.delete(provider);
           result.textContent = t("removed");
         } else {
           result.textContent = t("testingKey");
           const response = await translateBatch({
-            provider: "openai", personalOnly: true, userCredentials: { apiKey },
+            provider, personalOnly: true, userCredentials: personalCredentials(provider),
             sourceLanguage: "English", sourceCode: "en", targetLanguage: "Portuguese", targetCode: "pt",
             localeStyle: "Neutral", glossary: {}, items: [{ id: "test", text: "Water" }]
           });
           const item = response.translations[0];
-          result.textContent = t(item?.id === "test" && typeof item.text === "string" && item.text.trim() ? "testOK" : "testFail");
+          const ok = item?.id === "test" && typeof item.text === "string" && item.text.trim();
+          result.textContent = t(ok ? "testOK" : "testFail", { provider: providerLabel(provider) });
         }
       } catch (error) {
         result.textContent = error instanceof TranslationFailure ? error.message :
-          t(action === "save" ? "storageFail" : action + "Fail");
+          t(action === "save" ? "storageFail" : action + "Fail", { provider: providerLabel(provider) });
       } finally {
         if (action !== "test") password.value = "";
         syncStorage();
@@ -1393,42 +1559,41 @@ Office.onReady((info) => {
       }
     });
   }
-  const previewService = (free = false, personalOnly = false) => runStage(async () => {
-    if (free) toggleSettings(false);
+  const previewService = (mode: ServiceMode) => runStage(async () => {
+    if (mode === "free") toggleSettings(false);
     if (!analysed) return;
     // Recalculate the free quota after glossary and memory hits, before any network request.
-    if (free && stage === 3) {
+    if (mode === "free" && stage === 3) {
       // Never leave a paid request ready to send if the free estimate fails.
       quote = null;
       step(2);
     }
-    quote = await makeQuote(analysed, free, personalOnly);
+    quote = await makeQuote(analysed, mode);
     element("memory-status").textContent = "";
     step(3);
   });
-  element("personal-start").addEventListener("click", () => {
-    if (!key.value.trim()) {
-      result.textContent = t("missingKey");
-      key.focus();
-      return;
+  element("prepare").addEventListener("click", () => {
+    const mode = serviceMode();
+    if (mode === "personal") {
+      if (!requirePersonalKey()) return;
+      password.value = "";
     }
-    password.value = "";
-    void previewService(false, true);
+    void previewService(mode);
   });
-  element("prepare").addEventListener("click", () => previewService());
-  for (const id of ["free-start", "free-retry"]) {
-    element(id).addEventListener("click", () => previewService(true));
-  }
+  element("free-retry").addEventListener("click", () => {
+    chosenMode = "free";
+    void previewService("free");
+  });
   element("resume-translation").addEventListener("click", () => {
     toggleSettings(false);
     element("send").scrollIntoView({ block: "center" });
     element("send").focus();
   });
   element("change-key").addEventListener("click", () => {
-    if (quote?.provider === "openai") {
+    if (quote?.personalOnly) {
       clearResult();
       step(2);
-      element<HTMLDetailsElement>("direct-openai").open = true;
+      setServiceMode("personal");
       key.focus();
       return;
     }
