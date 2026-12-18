@@ -142,7 +142,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #146b96; outlin
 #workflow .button, .tools button { width: 100%; margin-top: 8px; }
 #workflow .checkbox-row { gap: 8px; margin: 0; }
 #workflow .check, .checkbox-row label { display: flex; align-items: center; gap: 4px; margin: 0; min-height: 44px; }
-#workflow input { width: 16px; height: 16px; flex: none; margin: 0 4px 0 0; }
+#workflow input[type="checkbox"] { width: 16px; height: 16px; flex: none; margin: 0 4px 0 0; }
 #workflow h2 { margin-bottom: 4px; }
 #workflow details { border-block: 1px solid #dce6e7; margin: 8px 0; }
 summary { cursor: pointer; color: #10564f; padding: 16px 0; }
@@ -178,3 +178,11 @@ summary { cursor: pointer; color: #10564f; padding: 16px 0; }
 #workflow details[open] { padding-bottom: 12px; }
 #workflow #extra-options { border-top: 0; }
 #workflow #free-hint { margin: 8px 0 16px; }
+
+#workflow #scope .modes { margin-bottom: 12px; }
+@media (max-height: 700px) {
+  .hero-copy p { display: none; }
+  .hero, .steps { margin-bottom: 8px; }
+  #scope .route { margin-bottom: 8px; }
+}
+#scope .button, .sticky-actions { position: sticky; bottom: 0; }

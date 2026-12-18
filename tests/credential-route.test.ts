@@ -42,3 +42,21 @@ it("accepts a successful personal retry and does not reuse a server error", asyn
   }));
   expect((await translateBatch(request)).translations[0]?.text).toBe("Água");
 });
+
+it.each([false, true])("only offers personal billing for a personal attempt (%s)", async personal => {
+  const fetch = setup(personal ? "fake-key" : undefined);
+  if (personal) fetch.mockResolvedValueOnce(billing(true));
+  await expect(translateBatch(request)).rejects.toMatchObject({ showBillingLink: personal, personal });
+});
+
+it("lets users recover from a network failure without sending their key", async () => {
+  const fetch = setup("fake-key").mockReset().mockRejectedValueOnce(new TypeError("offline"));
+  await expect(translateBatch(request)).rejects.toMatchObject({ showBillingLink: false, payload: { reason: "NETWORK" } });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("does not send a different provider's key on a mismatched response", async () => {
+  const fetch = setup("fake-key");
+  await expect(translateBatch({ ...request, provider: "google" })).rejects.toMatchObject({ personal: false });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

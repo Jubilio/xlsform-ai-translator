@@ -541,6 +541,7 @@ let busy = false;
 function refreshWorkflow(): void {
   const source = element<HTMLSelectElement>("source-language");
   const target = element<HTMLSelectElement>("target-language");
+  element("mode-description").hidden = !selectionMode;
   const auto = source.querySelector<HTMLOptionElement>('option[value="auto"]');
   if (auto) auto.disabled = !selectionMode;
   if (!selectionMode && source.value === "auto") source.value = target.value === "en" ? "pt" : "en";
@@ -767,10 +768,10 @@ function acceptAnalysis(plan: TranslationPlan): void {
   step(2);
 }
 
-async function makeQuote(plan: TranslationPlan) {
+async function makeQuote(plan: TranslationPlan, freeRequested = false) {
   const source = selectedLanguage("source-language");
   const target = selectedLanguage("target-language");
-  let provider = input("provider").value as ProviderName;
+  let provider: ProviderName = freeRequested ? "mymemory" : input("provider").value as ProviderName;
   let custom: Record<string, string>;
   try {
     custom = parseGlossary(input("terms").value);
@@ -1022,10 +1023,13 @@ async function applyCurrentPlan(): Promise<void> {
 function showError(error: unknown): void {
   hideProgress();
   showResult(`<strong>${t("error")}:</strong> ${escapeHtml(errorMessage(error))}`, true);
-  if (stage === 3 && quote && error instanceof TranslationFailure && error.payload.provider && quote.provider !== "mock") {
-    element("free-retry").hidden = quote.source.code === "auto" || quote.characters > 5000;
-    element("billing").hidden = quote.provider !== "openai" || error.payload.reason !== "BILLING";
-    element("recovery").hidden = false;
+  if (stage === 3 && quote && error instanceof TranslationFailure && quote.provider !== "mock") {
+    const canSwitch = quote.source.code !== "auto";
+    const canEditKey = error.personal || error.payload.allowUserKey === true;
+    element("free-retry").hidden = !canSwitch;
+    element("change-key").hidden = !canEditKey;
+    element("billing").hidden = !error.showBillingLink;
+    element("recovery").hidden = !canSwitch && !canEditKey;
     element("results-card").scrollIntoView({ block: "nearest" });
   }
 }
@@ -1259,12 +1263,15 @@ Office.onReady((info) => {
     element("memory-status").textContent = t("forgot");
   });
   const previewService = (free = false) => runStage(async () => {
-    if (free) {
-      toggleSettings(false);
-      input("provider").value = "mymemory";
-    }
+    if (free) toggleSettings(false);
     if (!analysed) return;
-    quote = await makeQuote(analysed);
+    // Recalculate the free quota after glossary and memory hits, before any network request.
+    if (free && stage === 3) {
+      // Never leave a paid request ready to send if the free estimate fails.
+      quote = null;
+      step(2);
+    }
+    quote = await makeQuote(analysed, free);
     element("memory-status").textContent = "";
     step(3);
   });

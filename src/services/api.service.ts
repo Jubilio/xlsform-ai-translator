@@ -28,6 +28,9 @@ async function postTranslation(request: TranslationRequest): Promise<Response> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request)
+  }).catch(() => {
+    const en = document.documentElement.lang === "en";
+    throw new TranslationFailure(en ? "Could not reach the translation server." : "Não foi possível contactar o servidor de tradução.", { reason: "NETWORK" });
   });
 }
 
@@ -48,16 +51,21 @@ const failures: Record<string, [string, string]> = {
 };
 
 export class TranslationFailure extends Error {
-  constructor(message: string, readonly payload: ErrorPayload) {
+  constructor(message: string, readonly payload: ErrorPayload, readonly personal = false) {
     super(message);
+  }
+
+  get showBillingLink(): boolean {
+    return this.personal && this.payload.provider === "openai" && this.payload.reason === "BILLING";
   }
 }
 
 async function parseResponse(response: Response, personal = false): Promise<TranslationResponse> {
   const payload = await response.json().catch(() => ({})) as ErrorPayload & Partial<TranslationResponse>;
   if (!response.ok) {
-    const description = failures[payload.reason ?? ""]?.[document.documentElement.lang === "en" ? 1 : 0];
     const en = document.documentElement.lang === "en";
+    const reason = payload.reason ?? (response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "UPSTREAM" : "");
+    const description = failures[reason]?.[en ? 1 : 0];
     const label = personal ? (en ? "personal key" : "chave pessoal") : (en ? "server key" : "chave do servidor");
     const provider = payload.provider === "openai" ? "OpenAI" : payload.provider;
     let detail = description || payload.error || `HTTP ${response.status}`;
@@ -65,13 +73,13 @@ async function parseResponse(response: Response, personal = false): Promise<Tran
       detail = personal
         ? (en ? "The API account for this key has a billing or credit issue. Check API billing. ChatGPT subscriptions are separate."
           : "A conta desta chave tem um problema de facturação ou créditos da API. A subscrição do ChatGPT é separada.")
-        : (en ? "The server has no available API credit. Use MyMemory for free or choose a personal key."
-          : "A facturação ou os créditos da API do servidor impedem a tradução. Pode usar o MyMemory grátis ou uma chave pessoal.");
+        : (en ? "A billing or credit issue affected the server account. Your personal key was not used."
+          : "A conta do servidor tem um problema de facturação ou créditos. A sua chave pessoal não foi usada.");
     }
-    throw new TranslationFailure(provider ? `${provider} · ${label}. ${detail}` : detail, payload);
+    throw new TranslationFailure(provider ? `${provider} · ${label}. ${detail}` : detail, payload, personal);
   }
   if (!Array.isArray(payload.translations)) {
-    throw new Error("O servidor devolveu uma resposta de tradução inválida.");
+    throw new TranslationFailure(document.documentElement.lang === "en" ? "Invalid translation response." : "Resposta de tradução inválida.", { reason: "INVALID_RESPONSE" });
   }
   return payload as TranslationResponse;
 }
@@ -83,9 +91,9 @@ export async function translateBatch(request: TranslationRequest): Promise<Trans
   try {
     return await parseResponse(await postTranslation(request));
   } catch (error) {
-    const payload = (error as Error & { payload?: ErrorPayload }).payload;
-    if (!payload?.allowUserKey) throw error;
-
+    if (!(error instanceof TranslationFailure) || !error.payload.allowUserKey) throw error;
+    const { payload } = error;
+    if (request.provider !== "auto" && request.provider !== payload.provider) throw error;
     const credentials = readUserCredentials(payload.provider);
     if (!credentials) throw error;
     return await parseResponse(await postTranslation({
