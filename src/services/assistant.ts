@@ -53,10 +53,12 @@ export function prepare(jobs: PendingTranslation[], custom: Record<string, strin
     const exact = Object.hasOwn(custom, job.original) ? custom[job.original] : undefined;
     const translation = exact ?? memory?.get(job.original);
     if (translation && !unsafeTranslation(job.original, translation)) {
+      job.localSource = exact ? "glossary" : "memory";
       local.set(job.original, translation);
       if (exact) matches++;
       else hits++;
     } else {
+      delete job.localSource;
       const protectedValue = protectText(job.original);
       job.protectedText = protectedValue.text;
       tokenMaps.set(job.id, protectedValue.tokens);

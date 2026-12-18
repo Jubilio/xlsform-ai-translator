@@ -875,6 +875,7 @@ async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quo
       first.warnings = validateTranslation(text, local);
     }
     for (const job of group.slice(1)) {
+      job.localSource = first.localSource;
       job.translated = first.translated;
       job.warnings = [...first.warnings];
     }

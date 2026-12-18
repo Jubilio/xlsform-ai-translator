@@ -97,6 +97,7 @@ export async function collectSelectionPlan(overwriteExisting = false): Promise<T
     for (let c = 0; c < range.columnCount; c++) {
       columns.push({
         sheetName: range.worksheet.name,
+        firstRow: range.rowIndex,
         sourceColumnIndex: range.columnIndex + c,
         targetColumnIndex: targetStartColumn + c,
         sourceHeader: "",
@@ -432,15 +433,21 @@ export async function applyTranslationPlan(
   metadata: ApplyMetadata
 ): Promise<void> {
   await Excel.run(async (context) => {
-    for (const column of plan.columns) {
+    const targets = plan.columns.filter(column => column.createTargetColumn).map(column => {
       const worksheet = context.workbook.worksheets.getItem(column.sheetName);
-      if (column.createTargetColumn) {
-        const sourceRange = worksheet.getRangeByIndexes(0, column.sourceColumnIndex, column.rowCount, 1);
-        const targetRange = worksheet.getRangeByIndexes(0, column.targetColumnIndex, column.rowCount, 1);
-        targetRange.copyFrom(sourceRange, Excel.RangeCopyType.formats);
-        if (plan.mode === "xlsform") {
-          targetRange.getCell(0, 0).values = [[column.targetHeader]];
-        }
+      const firstRow = column.firstRow ?? 0;
+      const source = worksheet.getRangeByIndexes(firstRow, column.sourceColumnIndex, column.rowCount, 1);
+      const target = worksheet.getRangeByIndexes(firstRow, column.targetColumnIndex, column.rowCount, 1);
+      if (plan.mode === "xlsform") source.format.load("columnWidth");
+      return { column, source, target };
+    });
+    if (targets.length && plan.mode === "xlsform") await context.sync();
+    for (const { column, source, target } of targets) {
+      target.copyFrom(source, Excel.RangeCopyType.formats);
+      if (plan.mode === "xlsform") {
+        // copyFrom(formats) omits column widths, making wrapped labels excessively tall.
+        if (source.format.columnWidth > 0) target.format.columnWidth = source.format.columnWidth;
+        target.getCell(0, 0).values = [[column.targetHeader]];
       }
     }
 
@@ -490,7 +497,7 @@ async function appendTranslationLog(
     cellAddress(job.targetRowIndex, job.targetColumnIndex),
     metadata.sourceLanguage,
     metadata.targetLanguage,
-    metadata.provider,
+    job.localSource ?? metadata.provider,
     job.original,
     job.translated,
     job.warnings.join(" | ")

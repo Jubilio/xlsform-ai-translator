@@ -41,6 +41,7 @@ export interface TranslationResponse {
 }
 
 export interface ColumnPlan {
+  firstRow?: number;
   sheetName: string;
   sourceColumnIndex: number;
   targetColumnIndex: number;
@@ -51,6 +52,7 @@ export interface ColumnPlan {
 }
 
 export interface PendingTranslation {
+  localSource?: "glossary" | "memory";
   id: string;
   sheetName: string;
   sourceRowIndex: number;

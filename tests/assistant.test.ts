@@ -14,6 +14,9 @@ describe("translation assistant", () => {
     expect(batch.local.get("Yes")).toBe("Sim");
     expect(batch).toMatchObject({ hits: 1, matches: 1, characters: 5, duplicates: 2 });
     expect(batch.requests).toHaveLength(1);
+    expect(batch.groups.get("Yes")?.[0]?.localSource).toBe("glossary");
+    expect(batch.groups.get("No")?.[0]?.localSource).toBe("memory");
+    expect(batch.requests[0]?.localSource).toBeUndefined();
     expect(batch.groups.get("Other")).toHaveLength(2);
   });
   it("rejects duplicate, malformed and unsafe glossary lines", () => {
