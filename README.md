@@ -21,7 +21,15 @@
   <img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" />
 </p>
 
-[Instalação](#instalação-no-excel) · [Primeira tradução](#primeira-tradução) · [Serviços](#escolher-o-serviço) · [Resolução de problemas](#resolução-de-problemas) · [Desenvolvimento](#desenvolvimento-local)
+[Demonstração](#demonstração-no-excel) · [Instalação](#instalação-no-excel) · [Primeira tradução](#primeira-tradução) · [Serviços](#escolher-o-serviço) · [Resolução de problemas](#resolução-de-problemas) · [Desenvolvimento](#desenvolvimento-local)
+
+## Demonstração no Excel
+
+Veja como traduzir o [XLSForm de exemplo](examples/sample-xlsform.xlsx) de inglês para português com o MyMemory. As capturas do Excel para Windows mostram as quatro etapas e o resultado na folha `choices`.
+
+![Escolher as folhas, configurar o MyMemory, traduzir e rever as 17 propostas antes de aplicar no Excel](docs/images/assistente-excel.gif)
+
+[Ver as etapas em imagens estáticas](GUIA_RAPIDO.md#assistente-de-tradução) · [Abrir o GIF](docs/images/assistente-excel.gif)
 
 ## Instalação no Excel
 
@@ -63,17 +71,6 @@ Abra o [XLSForm de exemplo](examples/sample-xlsform.xlsx) e escolha **Traduzir X
 4. **Rever** — corrija as propostas, verifique os avisos e clique em **Aplicar traduções**. Guarde o livro.
 
 > Traduza apenas o texto do questionário. Não envie respostas de participantes, dados pessoais ou conteúdo confidencial a serviços externos.
-
-<p align="center">
-  <img src="docs/images/excel-configurar.jpg" alt="17 textos identificados e MyMemory seleccionado entre os três modos" width="303" />
-  <img src="docs/images/excel-rever.jpg" alt="Pré-visualização editável das perguntas e botão Aplicar traduções" width="303" />
-</p>
-
-No Excel, o exemplo produziu **17 traduções sem avisos**. A folha `choices` mostra as opções originais e as traduções lado a lado.
-
-<img src="docs/images/excel-resultado.jpg" alt="Folha choices com label::English e label::Portuguese lado a lado" width="861" />
-
-[Ver as quatro etapas no guia rápido](GUIA_RAPIDO.md#assistente-de-tradução)
 
 ## Escolher o serviço
 
