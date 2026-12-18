@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- O botão principal do primeiro passo passa a dizer **Traduzir selecção** / **Traduzir XLSForm** (antes "Analisar…"), e o primeiro passo chama-se **Escolher**.
 - Etapa **Configurar** reorganizada em três escolhas: **Grátis · MyMemory**, **Serviço do servidor** e **A minha chave**. A lista do servidor mostra só os provedores configurados e marca o padrão; os provedores aparecem agrupados entre modelos de IA e tradução automática.
 - **A minha chave** passa a funcionar com todos os provedores, não só com a OpenAI, com uma cópia cifrada por provedor e região do Azure para o Microsoft Translator.
 - Novos provedores: Anthropic Claude, Google Gemini, qualquer serviço compatível com OpenAI Chat Completions (OpenRouter, Mistral, Groq, Ollama…) e LibreTranslate.

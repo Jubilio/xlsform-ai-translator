@@ -28,7 +28,7 @@ O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5
 
 1. Abra `examples\sample-xlsform.xlsx`.
 2. No separador **Base/Home**, clique em **Traduzir XLSForm**.
-3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Analisar XLSForm**.
+3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Traduzir XLSForm**.
 4. Escolha **Serviço do servidor**, seleccione **Demonstração sem API** e clique em **Continuar**.
 5. Confira a contagem de repetições e clique em **Traduzir**.
 6. Reveja as propostas e clique em **Aplicar traduções**. O modo de demonstração pode acrescentar a marca `[DEMO PT]`.
