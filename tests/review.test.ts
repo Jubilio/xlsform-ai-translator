@@ -15,6 +15,11 @@ it("allows reordering, unchanged names and corrected translations", () => {
   expect(validateTranslation("Hi ${x}", "Olá ${x}")).toEqual([]);
 });
 
+it("flags untranslated demo text for review", () => {
+  expect(validateTranslation("Water", "[DEMO PT] Water")).toHaveLength(1);
+  expect(validateTranslation("Water", "Água")).toEqual([]);
+});
+
 it("rejects blank output and unresolved tokens", () => {
   expect(unsafeTranslation("Hi", "  ")).toBe(true);
   expect(unsafeTranslation("Hi", "__XLF_PROTECTED_0000__")).toBe(true);

@@ -32,6 +32,9 @@ export function validateTranslation(original: string, translated: string): strin
   if (added.length > 0) {
     warnings.push(`Elementos protegidos adicionais: ${added.join(", ")}`);
   }
+  if (/^\[DEMO [A-Z-]+\]/i.test(translated.trim())) {
+    warnings.push("Texto de demonstração sem tradução.");
+  }
   if (!translated.trim()) {
     warnings.push("A tradução está vazia.");
   }

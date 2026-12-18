@@ -1,3 +1,9 @@
+export class ProviderHttpError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+  }
+}
+
 export async function fetchJson<T>(url: string, init: RequestInit, timeoutMs = 60000): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -11,8 +17,9 @@ export async function fetchJson<T>(url: string, init: RequestInit, timeoutMs = 6
       payload = { raw: text };
     }
     if (!response.ok) {
-      const errorPayload = payload as { error?: { message?: string }; message?: string };
-      throw new Error(
+      const errorPayload = payload as { error?: { message?: string; code?: unknown; type?: unknown }; message?: string };
+      const code = errorPayload.error?.code ?? errorPayload.error?.type;
+      throw new ProviderHttpError(response.status, typeof code === "string" ? code : "",
         errorPayload.error?.message || errorPayload.message || `Erro HTTP ${response.status}`
       );
     }

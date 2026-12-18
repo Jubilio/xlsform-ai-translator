@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { ProviderHttpError } from "./utils/http.js";
 import { providerFailure } from "./utils/provider-error.js";
 import path from "node:path";
 import express from "express";
@@ -95,14 +96,14 @@ app.post("/api/translate", async (request, response) => {
     if (missingIds.length > 0) throw new Error(`O provedor não devolveu: ${missingIds.join(", ")}`);
     return response.json({ ...output, credentialSource: usingUserCredentials ? "user" : "server" });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const reason = providerFailure(message);
+    const reason = providerFailure(error);
     console.error("[translate]", reason);
     return response.status(502).json({
       error: usingUserCredentials
         ? "A tradução falhou com a chave fornecida. Confirme a chave, créditos, região e permissões do provedor."
         : "O provedor configurado no servidor não conseguiu concluir a tradução.",
       reason,
+      upstreamStatus: error instanceof ProviderHttpError ? error.status : undefined,
       code: usingUserCredentials ? "USER_CREDENTIALS_FAILED" : "SERVER_PROVIDER_FAILED",
       provider: selectedProvider,
       allowUserKey: !usingUserCredentials && selectedProvider !== "mock"

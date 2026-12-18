@@ -31,6 +31,13 @@ async function postTranslation(request: TranslationRequest): Promise<Response> {
 }
 
 const failures: Record<string, [string, string]> = {
+  VERIFICATION: ["O provedor exige verificação da conta.", "The provider requires account verification."],
+  BILLING: ["Verifique a facturação e os créditos do provedor.", "Check provider billing and remaining credits."],
+  AUTH: ["Chave inválida ou expirada.", "Invalid or expired API key."],
+  INVALID_PARAMETERS: ["O provedor rejeitou os parâmetros do pedido.", "The provider rejected the request parameters."],
+  INVALID_RESPONSE: ["O provedor devolveu dados incompletos.", "The provider returned incomplete data."],
+  NETWORK: ["Não foi possível ligar ao provedor.", "Could not reach the provider."],
+  UPSTREAM: ["Serviço temporariamente indisponível.", "Service temporarily unavailable."],
   MODEL_UNAVAILABLE: ["Modelo indisponível. Actualize o modelo no servidor.", "Model unavailable. Update the server model."],
   QUOTA: ["Quota esgotada. Verifique o saldo ou escolha outro provedor.", "Quota exhausted. Check your balance or choose another provider."],
   ACCESS_DENIED: ["Acesso negado. Verifique a activação do serviço e as permissões da chave.", "Access denied. Check service activation and key permissions."],

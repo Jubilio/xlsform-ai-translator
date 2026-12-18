@@ -680,6 +680,9 @@ function localizeWarning(warning: string): string {
   for (const [prefix, key] of mappings) {
     if (warning.startsWith(prefix)) return t(key, { items: warning.slice(prefix.length) });
   }
+  if (warning === "Texto de demonstração sem tradução." && interfaceLanguage === "en") {
+    return "Untranslated demo text.";
+  }
   if (warning === "A tradução está vazia.") return t("warningEmpty");
   if (warning === "A tradução é igual ao texto original.") return t("warningSame");
   return warning;
@@ -718,7 +721,7 @@ function step(number: number): void {
   }
   if (number === 3 && quote) showQuote(quote);
   hideProgress();
-  element("steps").scrollIntoView({ block: "nearest" });
+  if (number !== 1) element("steps").scrollIntoView({ block: "start" });
 }
 
 function acceptAnalysis(plan: TranslationPlan): void {
@@ -945,7 +948,7 @@ function renderPreview(plan: TranslationPlan): void {
   updateSummary(plan);
   card.classList.remove("hidden");
   element("workflow").classList.add("hidden");
-  card.scrollIntoView({ block: "nearest" });
+  element("steps").scrollIntoView({ block: "start" });
 }
 
 async function applyCurrentPlan(): Promise<void> {
@@ -974,6 +977,7 @@ async function applyCurrentPlan(): Promise<void> {
   );
   clearPreview();
   hideProgress();
+  element("results-card").scrollIntoView({ block: "nearest" });
 }
 
 function showError(error: unknown): void {

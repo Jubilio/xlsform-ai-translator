@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { ProviderHttpError } from "../server/utils/http";
 import { providerFailure } from "../server/utils/provider-error";
 import { OpenAIProvider } from "../server/providers/openai";
 
@@ -15,6 +16,12 @@ it.each([
   ["unknown private data", "FAILED"]
 ])("classifies %s without exposing upstream details", (message, code) => {
   expect(providerFailure(message)).toBe(code);
+});
+
+it("classifies upstream status and structured codes without exposing the message", () => {
+  expect(providerFailure(new ProviderHttpError(401, "", "secret"))).toBe("AUTH");
+  expect(providerFailure(new ProviderHttpError(429, "insufficient_quota", "secret"))).toBe("BILLING");
+  expect(providerFailure(new ProviderHttpError(503, "", "secret"))).toBe("UPSTREAM");
 });
 
 it.each(["gpt-5-mini", "gpt-5.4-mini", "custom"])("resolves %s for Responses", async model => {
