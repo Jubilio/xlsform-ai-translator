@@ -1,26 +1,4 @@
 <p align="center">
-
-## Se a OpenAI indicar um erro de facturação
-
-A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. A opção de servidor pode recorrer à chave de sessão das definições se o provedor falhar.
-
-### Usar exclusivamente a sua chave
-
-1. Após analisar o formulário, escolha **A minha chave** na etapa 2, seleccione o provedor (OpenAI, Anthropic Claude, Google Gemini, Compatível OpenAI, DeepL, Microsoft Translator, Google Cloud Translation ou LibreTranslate) e introduza a chave no campo protegido. O Microsoft Translator pede também a região do Azure.
-2. Para reutilizá-la, abra **Guardar ou desbloquear neste dispositivo**, escolha uma senha exclusiva de pelo menos 12 caracteres e clique em **Guardar chave**. Ao reabrir o painel, use a senha e **Desbloquear chave**. A cópia cifrada (AES-GCM, PBKDF2-SHA256) fica no armazenamento local do suplemento, fora do ficheiro. Perder a senha ou limpar os dados locais exige voltar a introduzir a chave. Use **Apagar chave guardada** para remover a cópia local.
-3. **Testar chave** envia apenas a palavra «Water» para tradução e pode gerar um pequeno custo. **Continuar** abre a estimativa antes de enviar o formulário.
-4. Neste modo, o servidor do suplemento recebe a chave por HTTPS em cada pedido e encaminha-o ao provedor escolhido sem guardar a chave nem tentar a do servidor. Esta chave é independente das definições de recuperação dos outros modos. Use apenas numa instalação de confiança.
-
-Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
-
-## Tradução gratuita sem chave
-
-1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, escolha **Grátis · MyMemory** e clique em **Continuar**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
-3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
-4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
-
-O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
   <img src="assets/icon-80.png" alt="XLSForm AI Translator icon" width="96" />
 </p>
 
@@ -43,173 +21,23 @@ O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5
   <img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" />
 </p>
 
-> **Concebido para equipas humanitárias, organizações não-governamentais, instituições públicas, universidades, investigadores e profissionais de Monitoria e Avaliação.**
+[Instalação](#instalação-no-excel) · [Primeira tradução](#primeira-tradução) · [Serviços](#escolher-o-serviço) · [Resolução de problemas](#resolução-de-problemas) · [Desenvolvimento](#desenvolvimento-local)
 
-O suplemento permite começar um XLSForm do zero, acrescentar idiomas a um formulário existente e traduzir o seu conteúdo linguístico sem alterar os elementos técnicos que o fazem funcionar. Pode traduzir uma selecção de células, criar automaticamente novas colunas de idioma nas folhas `survey` e `choices` e traduzir o título na folha `settings`.
+## Instalação no Excel
 
-## Interface
+Para usar a versão alojada, descarregue o [manifesto de produção](https://raw.githubusercontent.com/Jubilio/xlsform-ai-translator/main/manifest.production.xml). O suplemento requer Excel com suporte a Office Add-ins e `ExcelApi 1.4`. Não precisa de instalar o Node.js para usar esta versão.
 
-### Painel dentro do Microsoft Excel
+| Ambiente | Como abrir o suplemento |
+| --- | --- |
+| Excel para a Web | Abra um livro e escolha **Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in**. Seleccione `manifest.production.xml`. |
+| Excel para Windows | Siga o [guia de instalação no Windows](USER_GUIDE_WINDOWS.md) ou use o instalador descrito abaixo. |
+| Microsoft 365 de uma organização | Se a instalação estiver bloqueada, peça ao administrador que distribua o manifesto pelo catálogo da organização. |
 
-<p align="center">
-  <img src="docs/images/excel-task-pane.svg" alt="XLSForm AI Translator running inside Microsoft Excel" width="100%" />
-</p>
+<details>
+<summary>Instalar pelo catálogo de pastas partilhadas no Windows</summary>
 
-### Pré-visualização do painel de desenvolvimento
+Descarregue e extraia o [projecto completo](https://github.com/Jubilio/xlsform-ai-translator/archive/refs/heads/main.zip) antes de executar o instalador.
 
-<p align="center">
-  <img src="docs/images/web-panel.svg" alt="Standalone XLSForm AI Translator development panel" width="520" />
-</p>
-
-## Principais funcionalidades
-
-- Criação automática das folhas `survey`, `choices` e `settings` com idiomas configuráveis.
-- Cabeçalhos multilíngues no formato `Nome + código` ou `Apenas nome`.
-- Adição segura de colunas de idioma a XLSForms existentes, sem duplicar convenções equivalentes.
-- Verificação prévia das três folhas antes da criação, evitando escritas parciais ou perda de dados.
-- Comparação do formulário aberto com um XLSForm canónico para detectar alterações ou conteúdo obrigatório ausente.
-- Relatório navegável de validação e exportação para a folha `_validation_report`.
-- Tradução da célula ou do intervalo actualmente seleccionado.
-- Detecção automática opcional do idioma ao traduzir uma selecção.
-- Processamento em lotes controlados pelo número de células e pelo total de caracteres.
-- Tradução automática das folhas `survey` e `choices` e do `form_title` em `settings`.
-- Criação de colunas como `label::Portuguese`, sem apagar `label::English`.
-- Preservação de `${variáveis}`, HTML, URLs, quebras de linha e placeholders.
-- Protecção de fórmulas, nomes de variáveis e lógica condicional.
-- Preservação da formatação das células.
-- Pré-visualização editável antes de aplicar qualquer alteração.
-- Glossário humanitário Inglês–Português incorporado.
-- Registo oculto de alterações na folha `_translation_log`.
-- Backend seguro compatível com OpenAI, Anthropic Claude, Google Gemini, serviços compatíveis com OpenAI (OpenRouter, Mistral, Ollama…), DeepL, Microsoft Translator, Google Cloud Translation e LibreTranslate.
-- Modo `mock` para testar o fluxo sem chave de API.
-- Testes automáticos e XLSForm de exemplo.
-
-## Casos de uso
-
-- Questionários KoboToolbox e ODK.
-- Avaliações rápidas de necessidades.
-- Inquéritos domiciliares e comunitários.
-- Avaliações de saúde, educação, WASH, segurança alimentar e protecção.
-- Monitoria, Avaliação, Responsabilização e Aprendizagem.
-- Investigação académica e recolha multilingue de dados.
-- Formulários institucionais de ministérios, universidades e organizações humanitárias.
-
-## Público-alvo
-
-- Organizações humanitárias e de desenvolvimento.
-- Agências das Nações Unidas e organizações não-governamentais.
-- Instituições governamentais.
-- Universidades e centros de investigação.
-- Equipas de dados, GIS, IM, MEAL e avaliação.
-- Consultores e programadores de formulários Kobo/XLSForm.
-
-## Arquitectura
-
-```mermaid
-flowchart TD
-    A[Microsoft Excel] --> B[Office Add-in]
-    B --> C[Criar ou ampliar XLSForm]
-    B --> D[Traduzir conteúdo]
-    D --> E[Express Backend]
-    E --> F[OpenAI, DeepL, Microsoft, Google ou Mock]
-```
-
-As chaves de API permanecem no backend e nunca são expostas ao código executado dentro do Excel.
-
-## Requisitos
-
-- Windows 10/11, macOS ou Excel para a Web.
-- Microsoft Excel com suporte a Office Add-ins e ao requisito `ExcelApi 1.4`.
-- Node.js 20 ou superior; Node.js 22 é recomendado.
-- VS Code é recomendado, mas não obrigatório.
-
-## Instalação rápida
-
-### 1. Clonar e abrir o projecto
-
-```powershell
-git clone https://github.com/Jubilio/xlsform-ai-translator.git
-cd xlsform-ai-translator
-```
-
-### 2. Instalar as dependências
-
-```powershell
-npm install
-```
-
-### 3. Criar o ficheiro de configuração
-
-No PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-No Prompt de Comando:
-
-```cmd
-copy .env.example .env
-```
-
-O projecto inicia com:
-
-```env
-TRANSLATION_PROVIDER=mock
-```
-
-Este modo não utiliza uma chave de API e serve para validar o funcionamento do suplemento.
-
-### 4. Criar e confiar no certificado HTTPS local
-
-```powershell
-npm run certs
-```
-
-No Windows, instale o certificado no repositório de confiança do utilizador:
-
-```powershell
-npm run trust:cert:windows
-```
-
-No macOS, abra `certs/localhost.crt` no Keychain Access e marque-o como confiável para SSL.
-
-### 5. Iniciar o painel e o backend
-
-```powershell
-npm run dev
-```
-
-Mantenha este terminal aberto. O painel ficará disponível em `https://localhost:3000` e o backend em `http://localhost:3001`.
-
-### 6. Abrir o suplemento no Excel
-
-Num segundo terminal:
-
-```powershell
-npm run sideload
-```
-
-O Excel deverá abrir e mostrar o botão **Traduzir XLSForm** no separador **Base/Home**.
-
-Para encerrar a sessão de sideload:
-
-```powershell
-npm run stop
-```
-
-## Instalação manual no Excel para a Web
-
-1. Abra um ficheiro no Excel para a Web.
-2. Seleccione **Base/Home > Add-ins > More Add-ins**.
-3. Abra **My Add-ins**.
-4. Escolha **Upload My Add-in**.
-5. Seleccione `manifest.xml`.
-6. Abra o painel **Traduzir XLSForm**.
-
-O servidor local iniciado com `npm run dev` deve permanecer activo.
-
-## Instalação automática no Excel Desktop — Windows
 
 Para instalar o manifesto hospedado através de um Trusted Add-in Catalog:
 
@@ -221,105 +49,52 @@ Para instalar o manifesto hospedado através de um Trusted Add-in Catalog:
 
 O instalador cria e partilha `C:\OfficeAddins`, copia `manifest.production.xml` e regista o catálogo no Office para o utilizador actual. Consulte [`USER_GUIDE_WINDOWS.md`](USER_GUIDE_WINDOWS.md) para a instalação manual e resolução de problemas.
 
-> O catálogo numa pasta partilhada é um método de sideload/testes internos suportado apenas no Windows; não substitui a implantação institucional através do Microsoft 365.
+> O catálogo numa pasta partilhada é um método de sideload/testes internos suportado apenas no Windows. Não substitui a implantação institucional através do Microsoft 365.
 
-## Configurar um provedor de tradução
+</details>
 
-Edite `.env` e escolha um provedor padrão.
+## Primeira tradução
 
-### OpenAI
+Abra o [XLSForm de exemplo](examples/sample-xlsform.xlsx) e escolha **Traduzir XLSForm** no separador **Base/Home**. Para experimentar sem chave, use o percurso abaixo.
 
-```env
-TRANSLATION_PROVIDER=openai
-OPENAI_API_KEY=coloque_a_chave_aqui
-OPENAI_MODEL=gpt-5.4-mini
-```
+1. **Analisar** — seleccione inglês como origem e português como destino. Mantenha `survey` e `choices` seleccionadas e clique em **Traduzir XLSForm**.
+2. **Configurar** — escolha **Grátis · MyMemory**. Ajuste o glossário se necessário e clique em **Continuar**.
+3. **Traduzir** — confira o serviço, os textos pendentes e a estimativa. Clique em **Traduzir** para enviar os textos ao serviço escolhido.
+4. **Rever** — corrija as propostas, verifique os avisos e clique em **Aplicar traduções**. Guarde o livro.
 
-A chave é utilizada apenas pelo backend. `OPENAI_MODEL` pode ser alterado para outro modelo compatível disponível na conta utilizada.
+> Traduza apenas o texto do questionário. Não envie respostas de participantes, dados pessoais ou conteúdo confidencial a serviços externos.
 
-### DeepL
+<p align="center">
+  <img src="docs/images/excel-task-pane.svg" alt="XLSForm AI Translator running inside Microsoft Excel" width="100%" />
+</p>
 
-```env
-TRANSLATION_PROVIDER=deepl
-DEEPL_API_KEY=coloque_a_chave_aqui
-DEEPL_API_URL=https://api-free.deepl.com/v2/translate
-```
+## Escolher o serviço
 
-Para uma conta Pro, utilize `https://api.deepl.com/v2/translate`.
+| Opção na etapa 2 | Quando usar | O que precisa |
+| --- | --- | --- |
+| **Grátis · MyMemory** | Traduzir textos públicos sem criar conta | Internet e idioma de origem explícito |
+| **A minha chave** | Usar a sua conta desde o primeiro pedido | Chave do provedor e, para Microsoft Translator, região do Azure |
+| **Serviço do servidor** | Usar uma conta disponibilizada pela organização | Provedor configurado e código de acesso, se exigido pelo administrador |
+| **Demonstração sem API** | Experimentar o fluxo sem chamar um provedor externo | Escolher a demonstração no serviço do servidor. Os resultados podem incluir o prefixo `[DEMO PT]`. |
 
-### Microsoft Translator
+### Usar a minha chave
 
-```env
-TRANSLATION_PROVIDER=microsoft
-AZURE_TRANSLATOR_KEY=coloque_a_chave_aqui
-AZURE_TRANSLATOR_REGION=sua_regiao_azure
-```
+Na etapa **Configurar**, seleccione **A minha chave** e escolha o provedor. O painel aceita OpenAI, Anthropic Claude, Google Gemini, serviços compatíveis com OpenAI, DeepL, Microsoft Translator, Google Cloud Translation e LibreTranslate.
 
-### Google Cloud Translation
+1. Introduza a chave no campo protegido e clique em **Testar chave**. O teste traduz apenas «Water» e pode gerar um pequeno custo.
+2. Para reutilizar a chave, abra **Guardar ou desbloquear neste dispositivo**, crie uma senha exclusiva de pelo menos 12 caracteres e clique em **Guardar chave**.
+3. Clique em **Continuar** para conferir a estimativa. Na próxima sessão, seleccione o mesmo provedor, introduza a senha e clique em **Desbloquear chave**.
 
-```env
-TRANSLATION_PROVIDER=google
-GOOGLE_TRANSLATE_API_KEY=coloque_a_chave_aqui
-GOOGLE_TRANSLATE_API_URL=https://translation.googleapis.com/language/translate/v2
-```
+O servidor do suplemento recebe a chave por HTTPS e encaminha o pedido ao provedor escolhido sem tentar a chave do servidor. Use uma instalação de confiança. A cópia local fica cifrada com AES-GCM e PBKDF2-SHA256, fora do livro. Se perder a senha, use **Apagar chave guardada** e introduza a chave novamente.
 
-Active a **Cloud Translation API** no projecto Google Cloud e restrinja a API key a esse serviço. A chave é enviada pelo backend através do cabeçalho `X-Goog-Api-Key`, não é incorporada no ficheiro Excel nem exposta na URL.
+### Limites do MyMemory
 
-### Anthropic Claude
+O painel envia os segmentos pendentes directamente ao MyMemory. O texto integra o URL da consulta e pode ficar registado pelo serviço ou por servidores intermediários. Reveja a variante regional antes de aplicar as traduções.
 
-```env
-TRANSLATION_PROVIDER=anthropic
-ANTHROPIC_API_KEY=coloque_a_chave_aqui
-# Opcional. Por omissão: claude-opus-5-5. Para reduzir custos: claude-haiku-5-5.
-ANTHROPIC_MODEL=claude-opus-5-5
-# Opcional: low (padrão), medium, high.
-ANTHROPIC_EFFORT=low
-```
 
-Crie a chave na Claude Console. Com modelos Opus, Sonnet ou Fable, o backend pede à Anthropic que repita o pedido noutro modelo se o primeiro recusar.
+O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
 
-### Google Gemini
-
-```env
-TRANSLATION_PROVIDER=gemini
-GEMINI_API_KEY=coloque_a_chave_aqui
-# Opcional. Por omissão: gemini-flash-latest, que acompanha o modelo Flash actual.
-GEMINI_MODEL=gemini-flash-latest
-# Opcional. Por omissão: low. O raciocínio do modelo fica curto para a tradução não demorar.
-GEMINI_THINKING_LEVEL=low
-```
-
-Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções. Se o modelo escolhido recusar `thinkingLevel`, defina `GEMINI_THINKING_LEVEL=default`.
-
-### Serviço compatível com OpenAI (OpenRouter, Mistral, Groq, Ollama…)
-
-```env
-TRANSLATION_PROVIDER=compatible
-COMPATIBLE_BASE_URL=https://openrouter.ai/api/v1
-COMPATIBLE_MODEL=nome-do-modelo-no-servico
-COMPATIBLE_API_KEY=coloque_a_chave_aqui
-# Nome mostrado nas mensagens de erro.
-COMPATIBLE_LABEL=OpenRouter
-```
-
-Qualquer serviço com o endpoint `/chat/completions` funciona. Para um Ollama local use `COMPATIBLE_BASE_URL=http://localhost:11434/v1` e deixe a chave vazia. O endereço e o modelo ficam só no servidor: uma chave pessoal nunca pode desviar o pedido para outro endereço.
-
-### LibreTranslate (gratuito e auto-alojável)
-
-```env
-TRANSLATION_PROVIDER=libretranslate
-LIBRETRANSLATE_URL=https://libretranslate.example.org
-# Opcional: só é preciso se o servidor exigir chave (por exemplo libretranslate.com).
-LIBRETRANSLATE_API_KEY=
-```
-
-Uma organização pode alojar o seu próprio LibreTranslate (`docker run -p 5000:5000 libretranslate/libretranslate`) para que os textos do formulário não saiam da sua infra-estrutura. O glossário personalizado continua a ser aplicado localmente antes do envio.
-
-Depois de alterar `.env`, reinicie `npm run dev`.
-
-## Como utilizar
-
-### Fluxos principais
+## Trabalhar com XLSForms
 
 | Acção | Quando utilizar | Resultado |
 | --- | --- | --- |
@@ -328,9 +103,45 @@ Depois de alterar `.env`, reinicie `npm run dev`.
 | **Analisar estrutura** | Antes de traduzir o formulário | Mostra idiomas reconhecidos, colunas a criar, células traduzíveis e células ignoradas |
 | **Comparar com referência** | Para validar uma adaptação contra um formulário canónico | Detecta perguntas, listas, opções e tipos obrigatórios ausentes ou alterados |
 | **Traduzir selecção** | Para traduzir células específicas | Gera uma pré-visualização editável do intervalo seleccionado |
-| **Traduzir XLSForm** | Para processar as folhas seleccionadas | Traduz colunas linguísticas e, quando seleccionado, `settings.form_title` |
+| **Traduzir XLSForm** | Para processar as folhas seleccionadas | Identifica colunas linguísticas e, quando seleccionado, `settings.form_title` |
 
-### Criar um modelo XLSForm
+O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a análise, configuração, estimativa de custos e revisão. Textos repetidos partilham o pedido e podem ser ajustados individualmente. O glossário personalizado aceita pares exactos e a memória opcional guarda traduções aprovadas apenas durante a sessão. A revisão é obrigatória. As ferramentas de análise estrutural, modelos e comparação estão em **Ferramentas XLSForm**.
+
+### Onde ficam as traduções
+
+São reconhecidas as duas convenções comuns de cabeçalhos multilíngues:
+
+```text
+label::English  ->  label::Portuguese
+hint::English   ->  hint::Portuguese
+
+label::English (en)  ->  label::Portuguese (pt)
+hint::English (en)   ->  hint::Portuguese (pt)
+```
+
+Quando a coluna de destino não existe, o suplemento cria-a no fim da folha. Quando já existe, por padrão apenas as células vazias são preenchidas.
+
+Se a folha `settings` for seleccionada, o valor de `form_title` é traduzido na própria célula após a pré-visualização. Os campos técnicos `form_id`, `version` e `default_language` permanecem inalterados.
+
+Em `survey` e `choices`, o suplemento traduz `label`, `hint`, `guidance_hint`, `required_message` e `constraint_message`. Ignora fórmulas e campos técnicos como `name`, `type`, `relevant`, `constraint` e `calculation`. Verifica variáveis como `${household_name}`, etiquetas HTML, ligações e quebras de linha. Consulte os avisos na revisão e em `_translation_log`.
+
+<details>
+<summary>Traduzir células seleccionadas</summary>
+
+1. Seleccione uma célula ou intervalo com texto.
+2. Escolha os idiomas de origem e destino.
+3. No modo **Selecção**, clique em **Traduzir selecção**. Escolha como traduzir, clique em **Continuar** e depois em **Traduzir**.
+4. Reveja e edite as propostas.
+5. Clique em **Aplicar traduções**.
+
+A tradução escreve o resultado no bloco correspondente à direita da selecção e mantém a formatação. Fórmulas, números e células vazias na origem são ignorados. Se o bloco de destino já contiver dados ou fórmulas, active **Substituir traduções existentes** para substituir as células correspondentes; com a opção desactivada, o suplemento bloqueia a operação para proteger o conteúdo existente.
+
+Se não souber o idioma de origem, escolha **Detectar automaticamente**. Esta opção está disponível para **Traduzir selecção** e deixa o provedor detectar o idioma de cada texto. Para traduzir um XLSForm completo, é necessário seleccionar um idioma de origem explícito porque o Add-in utiliza esse idioma para identificar as colunas, como `label::English`.
+
+</details>
+
+<details>
+<summary>Criar um modelo XLSForm</summary>
 
 1. Clique em **Criar modelo XLSForm**.
 2. Escolha o idioma principal e marque os idiomas adicionais.
@@ -352,7 +163,10 @@ O idioma principal é sempre colocado antes dos idiomas adicionais. No formato *
 
 Antes de escrever, o suplemento verifica `survey`, `choices` e `settings`. Se alguma dessas folhas já contiver dados, toda a criação é cancelada, sem deixar o livro parcialmente alterado.
 
-### Adicionar idiomas a um XLSForm existente
+</details>
+
+<details>
+<summary>Adicionar idiomas a um XLSForm existente</summary>
 
 1. Clique em **Criar modelo XLSForm** para abrir o criador.
 2. Seleccione os idiomas que pretende acrescentar.
@@ -361,25 +175,10 @@ Antes de escrever, o suplemento verifica `survey`, `choices` e `settings`. Se al
 
 A operação acrescenta as colunas `label`, `hint` e `constraint_message` ausentes em `survey` e a coluna `label` ausente em `choices`. Os dados e a ordem das colunas existentes são preservados. Cabeçalhos equivalentes com ou sem código — por exemplo, `label::Portuguese` e `label::Portuguese (pt)` — são reconhecidos para evitar duplicações.
 
-### Assistente em quatro etapas
+</details>
 
-O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a análise, configuração, estimativa de custos e revisão. Textos repetidos partilham o pedido e podem ser ajustados individualmente. O glossário personalizado aceita pares exactos e a memória opcional guarda traduções aprovadas apenas durante a sessão. A revisão é obrigatória. As ferramentas de análise estrutural, modelos e comparação estão em **Ferramentas XLSForm**.
-
-### Traduzir células seleccionadas
-
-1. Seleccione uma célula ou intervalo com texto.
-2. Escolha os idiomas de origem e destino.
-3. No modo **Selecção**, clique em **Traduzir selecção**. Escolha como traduzir, clique em **Continuar** e depois em **Traduzir**.
-4. Reveja e edite as propostas.
-5. Clique em **Aplicar traduções**.
-
-A tradução escreve o resultado no bloco correspondente à direita da selecção e mantém a formatação. Fórmulas, números e células vazias na origem são ignorados. Se o bloco de destino já contiver dados ou fórmulas, active **Substituir traduções existentes** para substituir as células correspondentes; com a opção desactivada, o suplemento bloqueia a operação para proteger o conteúdo existente.
-
-Se não souber o idioma de origem, escolha **Detectar automaticamente**. Esta opção está disponível para **Traduzir selecção** e deixa o provedor detectar o idioma de cada texto. Para traduzir um XLSForm completo, é necessário seleccionar um idioma de origem explícito porque o Add-in utiliza esse idioma para identificar as colunas, como `label::English`.
-
-Para reduzir falhas e latência, cada pedido contém no máximo 30 células e aproximadamente 4.500 caracteres. Textos maiores são automaticamente separados em pedidos adicionais.
-
-### Comparar com um XLSForm de referência
+<details>
+<summary>Comparar com um XLSForm de referência</summary>
 
 Utilize esta funcionalidade quando existe um formulário central ou canónico e pretende confirmar que uma adaptação local continua em conformidade.
 
@@ -403,79 +202,136 @@ Clique num problema para abrir a folha e seleccionar a célula relacionada. Util
 
 O ficheiro de referência é lido localmente no painel do Excel e não é enviado ao servidor. O modelo de comparação é inspirado no pacote [`idem`](https://github.com/impact-initiatives/idem), desenvolvido pela IMPACT Initiatives e disponibilizado sob licença MIT.
 
-### Traduzir um XLSForm completo
+</details>
 
-1. Abra o ficheiro XLSForm.
-2. Escolha, por exemplo, `English` → `Portuguese`.
-3. Mantenha `survey` e `choices` seleccionadas.
-4. Clique em **Analisar estrutura** para verificar quantas células serão processadas.
-5. Clique em **Traduzir XLSForm**, escolha como traduzir e avance para **Continuar** e **Traduzir**.
-6. Reveja e edite as traduções propostas.
-7. Clique em **Aplicar traduções**.
+## Resolução de problemas
 
-São reconhecidas as duas convenções comuns de cabeçalhos multilíngues:
+| Sintoma | O que fazer |
+| --- | --- |
+| A OpenAI indica facturação da **chave pessoal** | Consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview). A subscrição do ChatGPT é separada. |
+| Falha da **chave do servidor** | Contacte o administrador ou escolha **A minha chave** para usar a sua conta. |
+| Quer continuar sem chave após um erro | Com origem explícita, clique em **Continuar grátis com MyMemory** e confirme o novo resumo. A mudança é manual. |
+| A origem automática está indisponível | Escolha o idioma de origem para XLSForms completos e para MyMemory. A detecção automática está disponível no modo **Selecção** com provedores compatíveis. |
+| O painel procura `localhost` | Para a versão alojada, instale `manifest.production.xml`. O ficheiro `manifest.xml` depende do servidor local. |
 
-```text
-label::English  ->  label::Portuguese
-hint::English   ->  hint::Portuguese
+Consulte o [guia rápido](GUIA_RAPIDO.md) e a [resolução de problemas](docs/TROUBLESHOOTING.md).
 
-label::English (en)  ->  label::Portuguese (pt)
-hint::English (en)   ->  hint::Portuguese (pt)
+## Desenvolvimento local
+
+Use Node.js 20 ou superior. Recomenda-se a versão 22. O manifesto local é [manifest.xml](manifest.xml).
+
+```powershell
+git clone https://github.com/Jubilio/xlsform-ai-translator.git
+cd xlsform-ai-translator
+npm ci
+# Apenas na primeira configuração, se ainda não existir .env
+Copy-Item .env.example .env
+npm run certs
+npm run dev
 ```
 
-Quando a coluna de destino não existe, o suplemento cria-a no fim da folha. Quando já existe, por padrão apenas as células vazias são preenchidas.
+Mantenha o terminal aberto. O painel usa `https://localhost:3000` e o servidor usa `http://localhost:3001`. Se o Windows não confiar no certificado local, execute `npm run trust:cert:windows`.
 
-Se a folha `settings` for seleccionada, o valor de `form_title` é traduzido na própria célula após a pré-visualização. Os campos técnicos `form_id`, `version` e `default_language` permanecem inalterados.
+Noutro terminal, na pasta do projecto, execute `npm run sideload` para abrir o Excel. Para terminar, execute `npm run stop`. No Excel para a Web, carregue o manifesto local com o servidor activo.
 
-## Colunas traduzidas automaticamente
+### Configurar o servidor
 
-- `label::<idioma>`
-- `hint::<idioma>`
-- `guidance_hint::<idioma>`
-- `required_message::<idioma>`
-- `constraint_message::<idioma>`
+O [ficheiro de exemplo](.env.example) usa `TRANSLATION_PROVIDER=mock`. Configure as credenciais apenas no ambiente do servidor. Para limitar o uso das chaves da organização, consulte `SERVER_ACCESS_CODE` e as quotas diárias em `.env.example`. Nunca publique o ficheiro `.env`.
 
-## Elementos que não são traduzidos automaticamente
+<details>
+<summary>Ver exemplos de configuração por provedor</summary>
 
-- `type`
-- `name`
-- `list_name`
-- `relevant`
-- `constraint`
-- `calculation`
-- `choice_filter`
-- `appearance`
-- `repeat_count`
-- `default`
-- `parameters`
-- `bind::*`
-- `instance::*`
-- fórmulas iniciadas por `=`
+#### OpenAI
 
-## Protecção de conteúdo interno
-
-Antes de enviar texto ao provedor, o suplemento protege elementos como:
-
-```text
-${household_name}
-<b>Important</b>
-https://example.org
-\n
+```env
+TRANSLATION_PROVIDER=openai
+OPENAI_API_KEY=coloque_a_chave_aqui
+OPENAI_MODEL=gpt-5.4-mini
 ```
 
-Depois da tradução, estes elementos são repostos e validados. Qualquer diferença é apresentada como aviso na pré-visualização e registada em `_translation_log`.
+A chave é utilizada apenas pelo backend. `OPENAI_MODEL` pode ser alterado para outro modelo compatível disponível na conta utilizada.
 
-> **Protecção de dados:** não envie respostas de participantes, dados pessoais ou informação sensível a serviços externos de tradução. O suplemento foi concebido para traduzir a estrutura do questionário, não os dados recolhidos.
+#### DeepL
 
-## Testar com o exemplo
-
-Abra:
-
-```text
-examples/sample-xlsform.xlsx
+```env
+TRANSLATION_PROVIDER=deepl
+DEEPL_API_KEY=coloque_a_chave_aqui
+DEEPL_API_URL=https://api-free.deepl.com/v2/translate
 ```
 
-No modo `mock`, algumas frases comuns são traduzidas e as restantes recebem o prefixo `[DEMO PT]`, indicando claramente que não são traduções finais.
+Para uma conta Pro, utilize `https://api.deepl.com/v2/translate`.
+
+#### Microsoft Translator
+
+```env
+TRANSLATION_PROVIDER=microsoft
+AZURE_TRANSLATOR_KEY=coloque_a_chave_aqui
+AZURE_TRANSLATOR_REGION=sua_regiao_azure
+```
+
+#### Google Cloud Translation
+
+```env
+TRANSLATION_PROVIDER=google
+GOOGLE_TRANSLATE_API_KEY=coloque_a_chave_aqui
+GOOGLE_TRANSLATE_API_URL=https://translation.googleapis.com/language/translate/v2
+```
+
+Active a **Cloud Translation API** no projecto Google Cloud e restrinja a API key a esse serviço. A chave é enviada pelo backend através do cabeçalho `X-Goog-Api-Key`, não é incorporada no ficheiro Excel nem exposta na URL.
+
+#### Anthropic Claude
+
+```env
+TRANSLATION_PROVIDER=anthropic
+ANTHROPIC_API_KEY=coloque_a_chave_aqui
+# Opcional. Por omissão: claude-opus-5-5. Para reduzir custos: claude-haiku-5-5.
+ANTHROPIC_MODEL=claude-opus-5-5
+# Opcional: low (padrão), medium, high.
+ANTHROPIC_EFFORT=low
+```
+
+Crie a chave na Claude Console. Com modelos Opus, Sonnet ou Fable, o backend pede à Anthropic que repita o pedido noutro modelo se o primeiro recusar.
+
+#### Google Gemini
+
+```env
+TRANSLATION_PROVIDER=gemini
+GEMINI_API_KEY=coloque_a_chave_aqui
+# Opcional. Por omissão: gemini-flash-latest, que acompanha o modelo Flash actual.
+GEMINI_MODEL=gemini-flash-latest
+# Opcional. Por omissão: low. O raciocínio do modelo fica curto para a tradução não demorar.
+GEMINI_THINKING_LEVEL=low
+```
+
+Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções. Se o modelo escolhido recusar `thinkingLevel`, defina `GEMINI_THINKING_LEVEL=default`.
+
+#### Serviço compatível com OpenAI (OpenRouter, Mistral, Groq, Ollama…)
+
+```env
+TRANSLATION_PROVIDER=compatible
+COMPATIBLE_BASE_URL=https://openrouter.ai/api/v1
+COMPATIBLE_MODEL=nome-do-modelo-no-servico
+COMPATIBLE_API_KEY=coloque_a_chave_aqui
+# Nome mostrado nas mensagens de erro.
+COMPATIBLE_LABEL=OpenRouter
+```
+
+Qualquer serviço com o endpoint `/chat/completions` funciona. Para um Ollama local use `COMPATIBLE_BASE_URL=http://localhost:11434/v1` e deixe a chave vazia. O endereço e o modelo ficam só no servidor: uma chave pessoal nunca pode desviar o pedido para outro endereço.
+
+#### LibreTranslate (gratuito e auto-alojável)
+
+```env
+TRANSLATION_PROVIDER=libretranslate
+LIBRETRANSLATE_URL=https://libretranslate.example.org
+# Opcional: só é preciso se o servidor exigir chave (por exemplo libretranslate.com).
+LIBRETRANSLATE_API_KEY=
+```
+
+Uma organização pode alojar o seu próprio LibreTranslate (`docker run -p 5000:5000 libretranslate/libretranslate`) para que os textos do formulário não saiam da sua infra-estrutura. O glossário personalizado continua a ser aplicado localmente antes do envio.
+
+Depois de alterar `.env`, reinicie `npm run dev`.
+
+</details>
 
 ## Verificação técnica
 
@@ -489,68 +345,11 @@ npm run build
 
 A validação do manifesto descarrega a ferramenta da Microsoft apenas quando necessária.
 
-## Roadmap
+## Documentação
 
-- [ ] Memória de tradução reutilizável entre projectos.
-- [ ] Editor de glossários personalizados.
-- [ ] Detecção automática do idioma de origem.
-- [ ] Pontuação de qualidade e consistência terminológica.
-- [ ] Pacotes de glossário para sectores humanitários adicionais.
-- [ ] Processamento por lotes com controlo de custos.
-- [ ] Vídeo ou GIF curto de demonstração.
-- [ ] Publicação no Microsoft AppSource.
-
-Consulte os pedidos e propostas de funcionalidades na secção **Issues** do repositório.
-
-## Perguntas frequentes
-
-### O suplemento altera nomes de variáveis?
-
-Não. Colunas técnicas como `name`, `type`, `relevant`, `constraint` e `calculation` são protegidas.
-
-### As fórmulas são traduzidas?
-
-Não. Células iniciadas por `=` são ignoradas.
-
-### O HTML é preservado?
-
-Sim. As etiquetas HTML são protegidas e repostas depois da tradução.
-
-### Funciona com KoboToolbox?
-
-Sim. O suplemento foi concebido para ficheiros XLSForm compatíveis com KoboToolbox e ODK.
-
-### Pode substituir traduções existentes?
-
-Sim, mas apenas quando a opção **Substituir traduções existentes** estiver activada. Por padrão, o suplemento preenche apenas células vazias.
-
-### Funciona sem Internet?
-
-O fluxo pode ser testado localmente no modo `mock`. Uma tradução real através de qualquer provedor que não seja `mock` requer ligação à Internet e credenciais válidas.
-
-### As chaves de API ficam no Excel?
-
-Não. As chaves são utilizadas exclusivamente pelo backend.
-
-### É possível criar um XLSForm do zero?
-
-Sim. Utilize **Criar modelo XLSForm** para gerar as folhas e os cabeçalhos necessários com os idiomas seleccionados.
-
-### O criador pode apagar um formulário existente?
-
-Não. Se `survey`, `choices` ou `settings` já contiver dados, a criação é cancelada antes de qualquer escrita. Para ampliar o formulário, utilize **Adicionar idiomas**.
-
-### Posso usar cabeçalhos com e sem código de idioma?
-
-Sim. O suplemento suporta tanto `label::Portuguese (pt)` como `label::Portuguese` e evita criar uma segunda coluna quando encontra uma variante equivalente.
-
-## Limitações actuais
-
-- O glossário incorporado é mais completo para Inglês → Português.
-- DeepL e Microsoft Translator podem não suportar todos os idiomas apresentados.
-- O suplemento não deve ser utilizado para enviar respostas pessoais ou dados sensíveis a serviços externos.
-- Em folhas muito grandes, recomenda-se traduzir por blocos e rever previamente os custos da API.
-- A qualidade final deve ser revista por uma pessoa fluente no idioma de destino.
+- [Arquitectura](docs/ARCHITECTURE.md) e [relatório de validação](docs/VALIDATION_REPORT.md)
+- [Publicação no Render](DEPLOY_RENDER.md) e [histórico de alterações](CHANGELOG.md)
+- [Demonstração](docs/DEMO.md) e [política de segurança](SECURITY.md)
 
 ## Publicação institucional
 
