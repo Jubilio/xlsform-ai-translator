@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gemini: o erro 429 distingue a quota diária grátis esgotada (QUOTA), o limite por minuto (RATE_LIMIT) e um modelo sem plano grátis (BILLING); o log do servidor mostra o estado HTTP e a quota, sem textos.
 - Gemini: raciocínio do modelo em `low` por omissão (`GEMINI_THINKING_LEVEL`) e tempo limite de 120 s, para que lotes de 30 células não excedam o tempo. O erro 429 do Gemini passa a aparecer como limite de pedidos, e não como problema de facturação.
 - O botão principal do primeiro passo passa a dizer **Traduzir selecção** / **Traduzir XLSForm** (antes "Analisar…"), e o primeiro passo chama-se **Escolher**.
 - Etapa **Configurar** reorganizada em três escolhas: **Grátis · MyMemory**, **Serviço do servidor** e **A minha chave**. A lista do servidor mostra só os provedores configurados e marca o padrão; os provedores aparecem agrupados entre modelos de IA e tradução automática.
