@@ -57,6 +57,10 @@ Se o instalador já terminou com sucesso, passe directamente à [adição no Exc
 2. Seleccione **XLSForm AI Translator** e clique em **Add**.
 3. No separador **Base/Home**, procure **Traduzir XLSForm** ou **Translate XLSForm**. Clique para abrir o painel lateral.
 
+| Botão no Excel em inglês | Painel em português |
+| :---: | :---: |
+| <img src="docs/images/excel-botao.jpg" alt="Botão Translate XLSForm no separador Home" width="70" /><br>Para mudar o idioma, abra a roda dentada do painel e escolha **Settings → Interface language → Português**. | <img src="docs/images/excel-escolher.jpg" alt="Inglês para português com survey e choices seleccionadas" width="303" /> |
+
 ## Primeiro teste
 
 Use uma cópia de [sample-xlsform.xlsx](examples/sample-xlsform.xlsx), também disponível na pasta `examples` do ZIP.
@@ -65,6 +69,12 @@ Use uma cópia de [sample-xlsform.xlsx](examples/sample-xlsform.xlsx), também d
 2. **Configurar** — escolha **Serviço do servidor → Demonstração sem API** e clique em **Continuar**.
 3. **Traduzir** — confira o resumo e clique em **Traduzir**. Algumas propostas podem incluir `[DEMO PT]`.
 4. **Rever** — verifique os avisos e clique em **Aplicar traduções**. Confirme que os textos em inglês permanecem no livro e que surgiram colunas em português.
+
+### Como confirmar o resultado
+
+Depois de aplicar, procure **Resultado** no fundo do painel. Nesta execução com MyMemory, o suplemento traduziu 17 células e ignorou 8. A contagem depende do conteúdo e das opções escolhidas.
+
+<img src="docs/images/excel-resumo.jpg" alt="Resultado no Excel com 17 células traduzidas, 8 ignoradas e nenhum aviso" width="277" />
 
 Para obter traduções reais, reabra uma cópia limpa do exemplo. As células preenchidas pela demonstração podem ser ignoradas numa segunda execução.
 

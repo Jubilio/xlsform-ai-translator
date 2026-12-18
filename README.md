@@ -57,7 +57,7 @@ O instalador cria e partilha `C:\OfficeAddins`, copia `manifest.production.xml` 
 
 Abra o [XLSForm de exemplo](examples/sample-xlsform.xlsx) e escolha **Traduzir XLSForm** no separador **Base/Home**. Para experimentar sem chave, use o percurso abaixo.
 
-1. **Analisar** — seleccione inglês como origem e português como destino. Mantenha `survey` e `choices` seleccionadas e clique em **Traduzir XLSForm**.
+1. **Escolher** — seleccione inglês como origem e português como destino. Mantenha `survey` e `choices` seleccionadas e clique em **Traduzir XLSForm**.
 2. **Configurar** — escolha **Grátis · MyMemory**. Ajuste o glossário se necessário e clique em **Continuar**.
 3. **Traduzir** — confira o serviço, os textos pendentes e a estimativa. Clique em **Traduzir** para enviar os textos ao serviço escolhido.
 4. **Rever** — corrija as propostas, verifique os avisos e clique em **Aplicar traduções**. Guarde o livro.
@@ -65,8 +65,15 @@ Abra o [XLSForm de exemplo](examples/sample-xlsform.xlsx) e escolha **Traduzir X
 > Traduza apenas o texto do questionário. Não envie respostas de participantes, dados pessoais ou conteúdo confidencial a serviços externos.
 
 <p align="center">
-  <img src="docs/images/excel-task-pane.svg" alt="XLSForm AI Translator running inside Microsoft Excel" width="100%" />
+  <img src="docs/images/excel-configurar.jpg" alt="17 textos identificados e MyMemory seleccionado entre os três modos" width="303" />
+  <img src="docs/images/excel-rever.jpg" alt="Pré-visualização editável das perguntas e botão Aplicar traduções" width="303" />
 </p>
+
+No Excel, o exemplo produziu **17 traduções sem avisos**. A folha `choices` mostra as opções originais e as traduções lado a lado.
+
+<img src="docs/images/excel-resultado.jpg" alt="Folha choices com label::English e label::Portuguese lado a lado" width="861" />
+
+[Ver as quatro etapas no guia rápido](GUIA_RAPIDO.md#assistente-de-tradução)
 
 ## Escolher o serviço
 
@@ -121,7 +128,7 @@ hint::English (en)   ->  hint::Portuguese (pt)
 
 Quando a coluna de destino não existe, o suplemento cria-a no fim da folha. Quando já existe, por padrão apenas as células vazias são preenchidas.
 
-Se a folha `settings` for seleccionada, o valor de `form_title` é traduzido na própria célula após a pré-visualização. Os campos técnicos `form_id`, `version` e `default_language` permanecem inalterados.
+Se seleccionar a folha `settings` e activar **Substituir traduções existentes**, o valor de `form_title` é traduzido na própria célula após a pré-visualização. Os campos técnicos `form_id`, `version` e `default_language` permanecem inalterados.
 
 Em `survey` e `choices`, o suplemento traduz `label`, `hint`, `guidance_hint`, `required_message` e `constraint_message`. Ignora fórmulas e campos técnicos como `name`, `type`, `relevant`, `constraint` e `calculation`. Verifica variáveis como `${household_name}`, etiquetas HTML, ligações e quebras de linha. Consulte os avisos na revisão e em `_translation_log`.
 

@@ -12,12 +12,20 @@ Abra uma cópia do [formulário de exemplo](examples/sample-xlsform.xlsx). No se
 
 ## Assistente de tradução
 
+Estas capturas do Excel para Windows mostram o percurso gratuito com **MyMemory**. Para repetir o exemplo, escolha esse serviço na etapa 2 em vez da demonstração.
+
+| 1. Escolher | 2. Configurar |
+| :---: | :---: |
+| <img src="docs/images/excel-escolher.jpg" alt="Inglês para português com survey e choices seleccionadas" width="303" /> | <img src="docs/images/excel-configurar.jpg" alt="17 textos identificados e MyMemory seleccionado entre os três modos" width="303" /> |
+| **3. Traduzir** | **4. Rever** |
+| <img src="docs/images/excel-traduzir.jpg" alt="Resumo com 5 textos do glossário e 12 para o MyMemory a custo zero" width="318" /> | <img src="docs/images/excel-rever.jpg" alt="Pré-visualização editável das perguntas e botão Aplicar traduções" width="303" /> |
+
 ### 1. Escolher o que traduzir
 
 - **XLSForm** — escolha inglês como origem e português como destino. Marque `survey` e `choices` e clique em **Traduzir XLSForm**. Este primeiro clique analisa as folhas e mostra quantos textos encontrou.
 - **Selecção** — seleccione um intervalo e clique em **Traduzir selecção**. Mantenha a selecção até aplicar. Reserve espaço à direita. Por exemplo, o resultado de `A2:C10` ocupa `D2:F10`. Só este modo permite **Detectar automaticamente** com serviços compatíveis.
 
-Por omissão, o suplemento preserva traduções existentes. Active **Substituir traduções existentes** apenas se quiser revê-las. Ao incluir `settings`, a aplicação altera o título `form_title` na própria célula.
+Por omissão, o suplemento preserva traduções existentes. Active **Substituir traduções existentes** apenas se quiser revê-las. Ao incluir `settings` e activar a substituição, a aplicação altera o título `form_title` na própria célula.
 
 ### 2. Configurar
 
@@ -43,6 +51,10 @@ Clique em **Traduzir** para enviar os textos pendentes. Se o glossário e a mem�
 Filtre os avisos e corrija traduções vazias, variáveis em falta ou etiquetas alteradas. Pode editar separadamente cada ocorrência de uma frase repetida. Se a origem mudar durante a revisão, repita a análise.
 
 Clique em **Aplicar traduções**. No exemplo, confirme que `label::Portuguese` contém os textos revistos e que `label::English` se manteve intacta. Guarde a cópia do livro.
+
+Na folha `choices`, confira as opções de resposta nas duas línguas.
+
+<img src="docs/images/excel-resultado.jpg" alt="Folha choices com label::English e label::Portuguese lado a lado" width="861" />
 
 A memória opcional reutiliza traduções aplicadas sem avisos nem versões contraditórias, com a mesma configuração. Recarregar o painel limpa a memória da sessão. A folha oculta `_translation_log` permanece no livro e pode conter originais, traduções e avisos.
 
