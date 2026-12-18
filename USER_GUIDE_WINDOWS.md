@@ -1,417 +1,97 @@
-# XLSForm AI Translator — Guia do Utilizador no Windows
+# Instalar o XLSForm AI Translator no Excel para Windows
 
-Este guia explica como instalar e utilizar o **XLSForm AI Translator** no Microsoft Excel para Windows usando a versão hospedada no Render.
+Para utilizar a versão alojada no Render, instale o manifesto **`manifest.production.xml`**. O Excel carrega o painel pela Internet. Dispensa Node.js, certificados locais e um servidor no computador.
 
-A versão hospedada não exige Node.js, servidor local, certificados locais ou comandos de desenvolvimento. O Excel carrega directamente o Add-in a partir de:
+[Instalação automática](#instalação-automática) · [Instalação manual](#instalação-manual) · [Primeiro teste](#primeiro-teste) · [Problemas comuns](#problemas-comuns) · [Guia rápido](GUIA_RAPIDO.md)
 
-```text
-https://xlsform-ai-translator.onrender.com
-```
+## Antes de começar
 
-## 1. Antes de começar
+Confirme que utiliza Windows 10 ou 11 e uma versão do Excel com suporte a suplementos do Office e `ExcelApi 1.4`. Guarde os livros abertos antes de fechar o Excel.
 
-Confirme que tem:
+| Situação | Caminho recomendado |
+| --- | --- |
+| Excel para Windows com autorização para instalar | Descarregue o [projecto completo em ZIP](https://github.com/Jubilio/xlsform-ai-translator/archive/refs/heads/main.zip) e siga a instalação automática. |
+| Já tem um catálogo de confiança ou precisa de o configurar manualmente | Descarregue o [manifesto de produção](https://raw.githubusercontent.com/Jubilio/xlsform-ai-translator/main/manifest.production.xml). Se o navegador mostrar o XML, guarde-o com o nome `manifest.production.xml`, sem acrescentar `.txt`. |
+| Computador gerido pela organização | Se os catálogos estiverem bloqueados, peça ao administrador a distribuição centralizada pelo Microsoft 365. |
+| Excel no navegador | Siga a [instalação na Web](#excel-para-a-web). |
+| Desenvolvimento local | Use `manifest.xml` e siga as [instruções de desenvolvimento](README.md#desenvolvimento-local). |
 
-- Windows 10 ou Windows 11;
-- Microsoft Excel 2016 ou posterior, preferencialmente Microsoft 365;
-- acesso à Internet;
-- o ficheiro `manifest.production.xml`;
-- permissão para instalar Add-ins personalizados ou configurar um catálogo confiável.
+A [Microsoft descreve o catálogo de pasta partilhada](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins) como uma opção de teste no Windows. Para distribuir o suplemento em toda a organização, prefira a implantação centralizada.
 
-## 2. Confirmar que o serviço está disponível
+**Verifique a ligação.** Abra o [estado do serviço](https://xlsform-ai-translator.onrender.com/api/health). Procure `"ok":true` e `"service":"xlsform-ai-translator"`. O primeiro acesso pode demorar. A página de estado confirma a ligação ao servidor. A leitura das folhas e a aplicação das traduções exigem o painel dentro do Excel.
 
-Antes de instalar o Add-in, abra estes endereços no navegador:
+## Instalação automática
 
-```text
-https://xlsform-ai-translator.onrender.com/api/health
-```
+1. Extraia o ZIP completo para uma pasta local. Confirme que encontra `INSTALL_TRUSTED_CATALOG_WINDOWS.bat`, `manifest.production.xml` e a pasta `scripts` no mesmo directório.
+2. Guarde o trabalho e feche todas as janelas do Excel. O instalador interrompe a operação se detectar o Excel em execução.
+3. Execute `INSTALL_TRUSTED_CATALOG_WINDOWS.bat`. Autorize a elevação de privilégios apenas se confiar na origem do pacote e tiver permissão para instalar.
+4. Aguarde a mensagem de conclusão. Se aparecer um erro, consulte [Problemas comuns](#problemas-comuns).
+5. Avance para [Adicionar o suplemento ao Excel](#adicionar-o-suplemento-ao-excel).
 
-O resultado esperado é:
+O instalador executa [o script do catálogo](scripts/install-trusted-catalog-windows.ps1), cria `C:\OfficeAddins`, copia o manifesto de produção e configura a partilha `OfficeAddins`. Ao criar a partilha, concede leitura ao utilizador actual. Verifica o caminho de rede e regista o catálogo no Office para esse utilizador.
 
-```json
-{"ok":true,"service":"xlsform-ai-translator"}
-```
+> Reserve a pasta partilhada para manifestos de confiança. Mantenha livros, ficheiros `.env`, chaves e senhas fora dela.
 
-Depois abra:
+## Instalação manual
 
-```text
-https://xlsform-ai-translator.onrender.com/taskpane.html
-```
+Se o instalador já terminou com sucesso, passe directamente à [adição no Excel](#adicionar-o-suplemento-ao-excel). Se já existir um catálogo autorizado, peça ao responsável que coloque aí o manifesto e utilize o caminho fornecido.
 
-O painel deve aparecer no navegador. No plano gratuito do Render, o primeiro carregamento após um período de inactividade pode demorar alguns segundos.
+### Criar e verificar a partilha
 
-## 3. Instalar no Excel para a Web
+1. Crie `C:\OfficeAddins` e copie para lá `manifest.production.xml`.
+2. No Explorador de Ficheiros, abra as propriedades da pasta e escolha **Sharing → Advanced Sharing → Share this folder**.
+3. Atribua o nome `OfficeAddins` à partilha. Confirme que a conta que utiliza o Excel tem acesso de leitura à pasta e à partilha.
+4. Execute `hostname` no PowerShell para consultar o nome do computador. Substitua `NOME-DO-PC` em `\\NOME-DO-PC\OfficeAddins` pelo resultado.
+5. Cole esse caminho na barra de endereços do Explorador. Confirme que consegue ver e abrir o manifesto antes de continuar.
 
-Quando a opção estiver disponível:
+### Registar o catálogo
 
-1. Abra um ficheiro no Excel para a Web.
-2. Vá a **Home > Add-ins > More Add-ins**.
-3. Abra **My Add-ins**.
-4. Seleccione **Upload My Add-in**.
-5. Escolha `manifest.production.xml`.
-6. Clique em **Upload**.
-7. Abra o painel **Traduzir XLSForm**.
+1. No Excel, abra **File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs**.
+2. Em **Catalog Url**, introduza o caminho de rede verificado, por exemplo `\\PC-CAMPO\OfficeAddins`. Use o endereço da pasta, sem o nome do ficheiro XML.
+3. Clique em **Add catalog**, marque **Show in Menu** e confirme com **OK**.
+4. Guarde os livros e reinicie o Excel.
 
-## 4. Instalar no Excel Desktop através de um Trusted Add-in Catalog
+## Adicionar o suplemento ao Excel
 
-Use este método quando o Excel Desktop não mostrar **Upload My Add-in**.
+1. Abra um livro e escolha **Home → Add-ins → More Add-ins → Shared Folder**. Os nomes dos menus podem variar com o idioma do Office.
+2. Seleccione **XLSForm AI Translator** e clique em **Add**.
+3. No separador **Base/Home**, procure **Traduzir XLSForm** ou **Translate XLSForm**. Clique para abrir o painel lateral.
 
-> Este método de catálogo numa pasta partilhada destina-se ao sideload e a testes internos no Windows. Para distribuição institucional em produção, utilize a implantação centralizada do Microsoft 365.
+## Primeiro teste
 
-### 4.1 Instalação automática recomendada
+Use uma cópia de [sample-xlsform.xlsx](examples/sample-xlsform.xlsx), também disponível na pasta `examples` do ZIP.
 
-1. Extraia todos os ficheiros do projecto para uma pasta local.
-2. Feche completamente o Microsoft Excel.
-3. Clique duas vezes em:
+1. **Escolher** — seleccione **XLSForm**, inglês como origem, português como destino e as folhas `survey` e `choices`. Clique em **Traduzir XLSForm** para ver a contagem de textos.
+2. **Configurar** — escolha **Serviço do servidor → Demonstração sem API** e clique em **Continuar**.
+3. **Traduzir** — confira o resumo e clique em **Traduzir**. Algumas propostas podem incluir `[DEMO PT]`.
+4. **Rever** — verifique os avisos e clique em **Aplicar traduções**. Confirme que os textos em inglês permanecem no livro e que surgiram colunas em português.
 
-```text
-INSTALL_TRUSTED_CATALOG_WINDOWS.bat
-```
+Para obter traduções reais, reabra uma cópia limpa do exemplo. As células preenchidas pela demonstração podem ser ignoradas numa segunda execução.
 
-4. Aceite o pedido de permissão de Administrador do Windows.
-5. Aguarde a mensagem **Instalação concluída**.
+- **Grátis · MyMemory** exige origem explícita e envia os textos ao serviço externo. Use apenas conteúdo público.
+- **A minha chave** usa exclusivamente a sua conta. Siga o [teste e armazenamento da chave pessoal](GUIA_RAPIDO.md#usar-uma-chave-pessoal).
+- **Serviço do servidor** permite escolher os provedores configurados pela organização. Se necessário, peça o código de acesso ao administrador.
 
-O instalador executa automaticamente estas operações:
+O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a tradução de intervalos, os custos e a revisão. Antes de partilhar o livro, tenha em conta que a folha oculta `_translation_log` pode conter o texto original e as traduções.
 
-- cria `C:\OfficeAddins`;
-- copia `manifest.production.xml`;
-- cria a partilha `OfficeAddins` com acesso de leitura para o utilizador actual;
-- testa o caminho `\\NOME-DO-PC\OfficeAddins`;
-- regista o catálogo no Microsoft Office com **Show in Menu** activado.
+## Excel para a Web
 
-O instalador pode ser executado novamente para actualizar o manifesto. Ele não fecha o Excel automaticamente, evitando a perda de ficheiros não guardados.
+Quando a organização permitir o carregamento de suplementos, abra um livro no navegador e escolha **Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in**. Seleccione `manifest.production.xml` e clique em **Upload**. Abra o painel pelo separador **Home**. A partilha do Windows é dispensável neste percurso.
 
-Depois da instalação, avance para a secção **4.5 Adicionar o Add-in**.
+## Problemas comuns
 
-### Instalação manual alternativa
+| Sintoma | O que verificar |
+| --- | --- |
+| O instalador pede para fechar o Excel | Guarde os livros e saia do Excel normalmente. Aguarde que termine e volte a executar o instalador. |
+| O script ou o manifesto não foi encontrado | Extraia todo o ZIP. Execute o instalador a partir da pasta extraída. |
+| A partilha `OfficeAddins` já aponta para outra pasta | Mantenha a partilha existente. Peça ao administrador um catálogo autorizado e siga a instalação manual. |
+| A opção **Shared Folder** não aparece | Teste o caminho de rede no Explorador, confirme **Show in Menu** na conta que usa o Excel e reinicie o Excel. Se a política bloquear a opção, contacte o administrador. |
+| O painel mostra “Sorry, we can’t load the add-in” | Verifique o [estado do serviço](https://xlsform-ai-translator.onrender.com/api/health), aguarde a resposta e reabra o painel. Confirme que instalou `manifest.production.xml`. |
+| O Excel tenta contactar `localhost` | Adicionou a versão de desenvolvimento. Abra o suplemento do catálogo de produção num livro normal. |
+| O painel abre, mas o provedor recusa o pedido | Consulte [Resolver erros](GUIA_RAPIDO.md#resolver-erros) para distinguir credenciais, facturação e quotas. |
 
-Utilize as próximas etapas apenas se o instalador automático não puder ser executado devido às políticas da organização.
+## Actualizações
 
-### 4.2 Criar uma pasta para o manifesto
+Quando só o painel ou o servidor muda, feche e reabra o painel após a publicação no Render. Se o manifesto mudar, obtenha o pacote actualizado e volte a executar o instalador ou actualize o XML no catálogo manual. Para uma instalação institucional, contacte o administrador.
 
-Crie:
-
-```text
-C:\OfficeAddins
-```
-
-Copie para essa pasta:
-
-```text
-manifest.production.xml
-```
-
-### 4.3 Partilhar a pasta
-
-No Explorador de Ficheiros:
-
-1. Clique com o botão direito em `C:\OfficeAddins`.
-2. Seleccione **Properties**.
-3. Abra **Sharing**.
-4. Clique em **Advanced Sharing**.
-5. Marque **Share this folder**.
-6. Use o nome `OfficeAddins`.
-
-Para saber o nome do computador, execute no PowerShell:
-
-```powershell
-hostname
-```
-
-O caminho partilhado ficará semelhante a:
-
-```text
-\\NOME-DO-PC\OfficeAddins
-```
-
-Teste esse caminho no Explorador de Ficheiros antes de continuar.
-
-### 4.4 Registar o catálogo no Excel
-
-No Excel em inglês:
-
-```text
-File
-> Options
-> Trust Center
-> Trust Center Settings
-> Trusted Add-in Catalogs
-```
-
-Em **Catalog Url**, introduza:
-
-```text
-\\NOME-DO-PC\OfficeAddins
-```
-
-Depois:
-
-1. Clique em **Add catalog**.
-2. Marque **Show in Menu**.
-3. Clique em **OK**.
-4. Feche completamente o Excel.
-5. Abra novamente o Excel.
-
-### 4.5 Adicionar o Add-in
-
-No Excel:
-
-```text
-Home
-> Add-ins
-> More Add-ins
-> Shared Folder
-```
-
-Seleccione **XLSForm AI Translator** e clique em **Add**.
-
-O botão deverá aparecer em:
-
-```text
-Home > XLSForm > Traduzir XLSForm
-```
-
-Se o Excel mostrar um ícone genérico ou um ícone com artefactos depois de actualizar o manifesto, remova o Add-in, feche completamente todas as aplicações Office, execute novamente `INSTALL_TRUSTED_CATALOG_WINDOWS.bat` e volte a adicioná-lo pela folha **Shared Folder**. O manifesto actualizado usa um único host HTTPS para todos os tamanhos de ícone.
-
-## 5. Abrir o Add-in
-
-1. Abra o ficheiro Excel ou XLSForm.
-2. Vá ao separador **Home**.
-3. Procure o grupo **XLSForm**.
-4. Clique em **Traduzir XLSForm**.
-
-O painel lateral será aberto.
-
-## 6. Traduzir um XLSForm
-
-O modo **Traduzir XLSForm** reconhece automaticamente colunas como:
-
-```text
-label::English
-hint::English
-guidance_hint::English
-required_message::English
-constraint_message::English
-```
-
-### Criar ou completar a estrutura do XLSForm
-
-Clique em **Criar modelo XLSForm** para:
-
-- criar automaticamente as folhas `survey`, `choices` e `settings`;
-- escolher o idioma principal e idiomas adicionais;
-- usar cabeçalhos com código, como `label::Portuguese (pt)`, ou sem código;
-- preencher `form_title`, `form_id`, `version` e `default_language`;
-- adicionar idiomas a um XLSForm existente sem duplicar colunas equivalentes.
-
-O modo **Criar modelo** não substitui folhas que já contenham dados. Nesse caso, utilize **Adicionar idiomas**.
-
-### Procedimento
-
-1. Escolha o idioma de origem.
-2. Escolha o idioma de destino.
-3. Seleccione as folhas `survey`, `choices` e, quando necessário, `settings`.
-4. Mantenha **Usar glossário humanitário** seleccionado quando aplicável.
-5. Clique em **Analisar estrutura** para rever o número de colunas e células elegíveis.
-6. Clique em **Traduzir XLSForm**.
-7. Reveja as traduções propostas.
-8. Clique em **Aplicar traduções**.
-
-### Quando a coluna de destino não existe
-
-O Add-in cria automaticamente, por exemplo:
-
-```text
-label::Portuguese
-```
-
-A nova coluna é criada no fim da folha e recebe a formatação da coluna de origem.
-
-### Quando a coluna de destino já existe
-
-Por padrão:
-
-- apenas células vazias são preenchidas;
-- traduções existentes são preservadas;
-- fórmulas não são substituídas.
-
-Marque **Substituir traduções existentes** apenas quando pretender voltar a traduzir células já preenchidas.
-
-## 7. Traduzir uma selecção comum do Excel
-
-O botão **Traduzir selecção** funciona também em tabelas que não sejam XLSForm.
-
-1. Seleccione uma célula ou intervalo com texto.
-2. Escolha o idioma de origem e destino. Para este modo, pode escolher **Detectar automaticamente** como idioma de origem.
-3. Clique em **Traduzir selecção**.
-4. Reveja as traduções.
-5. Clique em **Aplicar traduções**.
-
-A tradução é escrita num bloco equivalente imediatamente à direita da selecção. O conteúdo original permanece intacto.
-
-Exemplos:
-
-```text
-Selecção: A2:A10
-Destino:  B2:B10
-```
-
-```text
-Selecção: A2:C10
-Destino:  D2:F10
-```
-
-Se o bloco de destino já contiver dados, o Add-in interrompe a operação para evitar sobrescrita. Para substituir esse conteúdo de propósito, marque **Substituir traduções existentes** antes de analisar a selecção. Fórmulas, números e células vazias são ignorados.
-
-A detecção automática está disponível apenas em **Traduzir selecção**. Na tradução completa de um XLSForm, escolha um idioma de origem explícito, porque esse idioma também identifica os cabeçalhos `label::*`, `hint::*` e `constraint_message::*` que devem ser lidos.
-
-## 8. Conteúdo protegido
-
-O Add-in protege automaticamente:
-
-```text
-${variaveis}
-<html>
-URLs
-quebras de linha
-fórmulas
-```
-
-Também não traduz automaticamente colunas de lógica como:
-
-```text
-type
-name
-list_name
-relevant
-constraint
-calculation
-choice_filter
-appearance
-default
-bind::*
-instance::*
-```
-
-## 9. Registo de traduções
-
-Depois de aplicar traduções, o Add-in cria ou actualiza uma folha oculta chamada:
-
-```text
-_translation_log
-```
-
-Ela guarda:
-
-- data e hora;
-- folha e célula;
-- idioma de origem e destino;
-- provedor utilizado;
-- texto original;
-- tradução;
-- avisos de validação.
-
-## 10. Problemas comuns
-
-### O Add-in mostra “Sorry, we can’t load the add-in”
-
-1. Abra primeiro:
-
-```text
-https://xlsform-ai-translator.onrender.com/api/health
-```
-
-2. Espere o serviço responder.
-3. Feche e abra novamente o painel.
-4. Confirme que instalou `manifest.production.xml`, e não `manifest.xml`.
-
-O ficheiro `manifest.xml` é apenas para desenvolvimento local com `localhost`.
-
-### O botão do Add-in não aparece
-
-1. Feche todas as janelas do Excel.
-2. Confirme que o catálogo está marcado como **Show in Menu**.
-3. Abra novamente:
-
-```text
-Home > Add-ins > More Add-ins > Shared Folder
-```
-
-4. Volte a adicionar o Add-in.
-
-### O Excel continua a mostrar uma versão antiga
-
-No Excel:
-
-```text
-File
-> Options
-> Trust Center
-> Trust Center Settings
-> Trusted Add-in Catalogs
-```
-
-Marque a opção para limpar a cache dos Web Add-ins no próximo arranque, quando disponível.
-
-Também pode fechar o Excel e executar:
-
-```powershell
-taskkill /F /IM EXCEL.EXE
-Remove-Item "$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef\*" -Recurse -Force -ErrorAction SilentlyContinue
-```
-
-Depois abra novamente o Excel e adicione o Add-in.
-
-### O Add-in mostra um erro antigo de debugging
-
-Não abra ficheiros temporários chamados:
-
-```text
-Excel add-in <ID>.xlsx
-Excel add-in <ID>.1.xlsx
-Excel add-in <ID>.2.xlsx
-```
-
-Esses ficheiros pertencem ao modo de desenvolvimento local.
-
-Para a versão hospedada, use apenas `manifest.production.xml`.
-
-## 11. Actualizações
-
-Quando o código é actualizado no GitHub, o Render faz um novo deploy automaticamente.
-
-Normalmente não é necessário reinstalar o manifesto se:
-
-- o domínio continuar igual;
-- o ID do Add-in não mudar;
-- os URLs do manifesto permanecerem iguais.
-
-Feche e volte a abrir o painel para carregar a nova versão. Se o Excel mantiver uma versão antiga, limpe a cache dos Web Add-ins.
-
-## 12. Segurança e uso responsável
-
-- Não inclua chaves de API no manifesto ou no Excel.
-- Não publique chaves no GitHub.
-- Evite enviar dados pessoais ou sensíveis de beneficiários para serviços externos.
-- Use o Add-in principalmente para traduzir questionários, labels, hints e conteúdos não pessoais.
-- Reveja sempre as traduções antes de as aplicar.
-
-## 13. Desenvolvimento local opcional
-
-A versão hospedada no Render é recomendada para utilizadores finais. Para desenvolvimento local no Windows, consulte o `README.md` principal e utilize:
-
-```powershell
-npm install
-Copy-Item .env.example .env
-npm run certs
-npm run trust:cert:windows
-npm run dev
-```
-
-Noutro terminal:
-
-```powershell
-npm run sideload
-```
-
-O desenvolvimento local usa `manifest.xml`; a versão hospedada usa `manifest.production.xml`.
+Se a versão antiga persistir, guarde o trabalho e reinicie o Excel. Como último recurso, nas definições de **Trusted Add-in Catalogs**, procure a opção de limpar a cache dos suplementos Web no próximo arranque. Esta opção pode afectar outros suplementos. Antes de a utilizar, confirme que consegue voltar a configurar as suas credenciais.

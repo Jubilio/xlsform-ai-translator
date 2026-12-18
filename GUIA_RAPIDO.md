@@ -1,48 +1,74 @@
 # Guia rápido — XLSForm AI Translator
 
-## Se a OpenAI indicar um erro de facturação
+Traduza um questionário no Excel, reveja cada proposta e escolha quando gravar as alterações.
 
-A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. Introduzir a chave só a disponibiliza na sessão. O painel tenta primeiro a chave do servidor e, em caso de falha do provedor, tenta a chave pessoal correspondente, se existir.
-
-Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
-
-## Tradução gratuita sem chave
-
-1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, escolha **Grátis · MyMemory** e clique em **Continuar**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
-3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
-4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
-
-O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
-
-## Primeira instalação no Windows
-
-1. Extraia o ZIP para uma pasta normal, por exemplo `Documentos\xlsform-ai-translator`.
-2. Instale o Node.js 20 ou superior.
-3. Execute `INSTALL_WINDOWS.bat`.
-4. Abra `.env` e mantenha `TRANSLATION_PROVIDER=mock` para o primeiro teste, ou configure uma chave de API.
-5. Execute `RUN_WINDOWS.bat` e mantenha a janela aberta.
-6. Execute `SIDELOAD_EXCEL_WINDOWS.bat` para abrir o Add-in no Excel.
+[Instalar no Windows](USER_GUIDE_WINDOWS.md) · [Abrir o exemplo](examples/sample-xlsform.xlsx) · [Usar uma chave pessoal](#usar-uma-chave-pessoal) · [Resolver erros](#resolver-erros)
 
 ## Primeiro teste
 
-1. Abra `examples\sample-xlsform.xlsx`.
-2. No separador **Base/Home**, clique em **Traduzir XLSForm**.
-3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Traduzir XLSForm**.
-4. Escolha **Serviço do servidor**, seleccione **Demonstração sem API** e clique em **Continuar**.
-5. Confira a contagem de repetições e clique em **Traduzir**.
-6. Reveja as propostas e clique em **Aplicar traduções**. O modo de demonstração pode acrescentar a marca `[DEMO PT]`.
+Abra uma cópia do [formulário de exemplo](examples/sample-xlsform.xlsx). No separador **Base/Home**, clique em **Traduzir XLSForm** ou **Translate XLSForm**. Para experimentar sem enviar textos a um provedor externo, escolha a demonstração na etapa 2.
+
+> Use textos do questionário. Evite enviar respostas de participantes, dados pessoais ou informação confidencial a serviços externos.
 
 ## Assistente de tradução
 
-1. **Analisar**. Escolha **XLSForm** para traduzir as folhas marcadas ou **Selecção** para escrever à direita do intervalo seleccionado. A detecção automática só está disponível em **Selecção**. Mantenha a selecção até aplicar.
-2. **Configurar**. Escolha o provedor e, para português, a variante. No glossário, escreva um par por linha, por exemplo `Household = Agregado familiar`. Cada texto completo que coincida exactamente tem prioridade sobre a memória. A OpenAI recebe também os termos como orientação quando há pedidos. Os pares ficam no painel por direcção linguística até ao recarregamento.
-3. **Traduzir**. Consulte as repetições. Cada texto distinto pendente segue uma vez por execução. Introduza a tarifa em USD por milhão de caracteres ou, para OpenAI, as tarifas por milhão de tokens de entrada e de saída. A estimativa usa quatro caracteres por token, uma margem por pedido e uma saída de extensão semelhante. Sem tarifa, o custo fica desconhecido. A demonstração e as operações inteiramente locais custam zero em chamadas de tradução. Repetir um pedido após falha pode gerar novos custos.
-4. **Rever e aplicar**. Use o filtro para ver os avisos. Corrija traduções vazias ou elementos protegidos alterados. As ocorrências repetidas podem ser editadas separadamente. Ao aplicar, o painel volta a ler as origens. Se mudaram, analise novamente.
+### 1. Escolher o que traduzir
 
-A memória é opcional e dura até limpar ou recarregar o painel. Só guarda traduções aplicadas sem avisos e sem versões contraditórias para o mesmo texto. A reutilização exige os mesmos idiomas, provedor, variante e glossários. A limpeza da memória não remove o glossário nem a folha de registo `_translation_log`.
+- **XLSForm** — escolha inglês como origem e português como destino. Marque `survey` e `choices` e clique em **Traduzir XLSForm**. Este primeiro clique analisa as folhas e mostra quantos textos encontrou.
+- **Selecção** — seleccione um intervalo e clique em **Traduzir selecção**. Mantenha a selecção até aplicar. Reserve espaço à direita. Por exemplo, o resultado de `A2:C10` ocupa `D2:F10`. Só este modo permite **Detectar automaticamente** com serviços compatíveis.
 
-## Encerrar
+Por omissão, o suplemento preserva traduções existentes. Active **Substituir traduções existentes** apenas se quiser revê-las. Ao incluir `settings`, a aplicação altera o título `form_title` na própria célula.
 
-- Feche a janela de `RUN_WINDOWS.bat` com `Ctrl+C`.
-- Execute `STOP_EXCEL_WINDOWS.bat` para remover a sessão de sideload.
+### 2. Configurar
+
+| Objectivo | Escolha no painel |
+| --- | --- |
+| Experimentar sem API | **Serviço do servidor → Demonstração sem API**. A marca `[DEMO PT]` identifica texto de exemplo. |
+| Obter uma tradução gratuita | **Grátis · MyMemory**. Escolha um idioma de origem explícito na etapa 1. |
+| Pagar com a sua conta desde o primeiro pedido | **A minha chave**. [Configure e teste a chave](#usar-uma-chave-pessoal). |
+| Usar o serviço da organização | **Serviço do servidor**. Escolha um provedor disponível. Se for solicitado, introduza o **Código de acesso do servidor** nas definições. |
+
+Em **Glossário, memória e variante**, escolha a variante do português e introduza um par por linha, por exemplo `Household = Agregado familiar`. Uma correspondência exacta do glossário personalizado tem prioridade sobre o glossário integrado e a memória. Os modelos de IA recebem também os termos como orientação.
+
+Clique em **Continuar** para abrir o resumo.
+
+### 3. Traduzir
+
+Confira os idiomas, o serviço, as repetições e os textos pendentes. Cada texto distinto pendente segue uma vez por execução. Em **Calcular custo (opcional)**, introduza as tarifas nas unidades indicadas. Para serviços pagos, uma tarifa em branco significa custo desconhecido.
+
+Clique em **Traduzir** para enviar os textos pendentes. Se o glossário e a memória já resolveram tudo, avance para a revisão.
+
+### 4. Rever e aplicar
+
+Filtre os avisos e corrija traduções vazias, variáveis em falta ou etiquetas alteradas. Pode editar separadamente cada ocorrência de uma frase repetida. Se a origem mudar durante a revisão, repita a análise.
+
+Clique em **Aplicar traduções**. No exemplo, confirme que `label::Portuguese` contém os textos revistos e que `label::English` se manteve intacta. Guarde a cópia do livro.
+
+A memória opcional reutiliza traduções aplicadas sem avisos nem versões contraditórias, com a mesma configuração. Recarregar o painel limpa a memória da sessão. A folha oculta `_translation_log` permanece no livro e pode conter originais, traduções e avisos.
+
+## Usar uma chave pessoal
+
+1. Na etapa 2, escolha **A minha chave** e seleccione OpenAI, Anthropic Claude, Google Gemini, Compatível OpenAI, DeepL, Microsoft Translator, Google Cloud Translation ou LibreTranslate.
+2. Introduza a chave no campo **Chave de API**. Para Microsoft Translator, preencha também **Região do Azure**.
+3. Clique em **Testar chave**. O teste traduz apenas «Water», sem dados do livro, e pode gerar um pequeno custo. Confira a resposta antes de continuar.
+4. Para reutilizar a chave, abra **Guardar ou desbloquear neste dispositivo**, crie uma senha diferente da chave com pelo menos 12 caracteres e clique em **Guardar chave**.
+5. Ao reabrir o suplemento, seleccione o mesmo provedor, introduza a senha e clique em **Desbloquear chave**. Se perder a senha, use **Apagar chave guardada** e introduza a chave de novo.
+
+Neste modo, o servidor do suplemento encaminha cada pedido usando apenas a sua chave. A cópia guardada fica cifrada no armazenamento local do suplemento, fora do livro. Use uma instalação de confiança.
+
+## Tradução gratuita sem chave
+
+O MyMemory recebe os textos directamente do painel pela Internet. O texto faz parte do endereço da consulta e pode ficar registado pelo serviço ou por intermediários. Reveja sempre a variante regional.
+
+O painel prevê até 5 000 caracteres por dia em utilização anónima. A [quota do serviço](https://mymemory.translated.net/doc/usagelimits.php) pode ser partilhada pela rede e o painel desconhece o saldo. O suplemento divide frases entre palavras para respeitar o [limite por pedido](https://mymemory.translated.net/doc/spec.php) de 500 bytes. Se uma única palavra exceder esse limite, edite o texto ou escolha outro provedor.
+
+## Resolver erros
+
+| Mensagem ou situação | Acção |
+| --- | --- |
+| Chave inválida ou expirada | Confirme o provedor e a chave. Repita **Testar chave**. |
+| Facturação da OpenAI | Se a mensagem indicar chave pessoal, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview). A subscrição do ChatGPT é separada. Para uma chave do servidor, contacte o administrador. |
+| Quota esgotada no Gemini ou noutro serviço | Verifique a quota da conta indicada ou escolha outro serviço. Um limite temporário de pedidos pode justificar tentar mais tarde. |
+| Quer continuar sem chave após uma falha | Com origem explícita, clique em **Continuar grátis com MyMemory**. Confira o novo resumo antes de enviar. A mudança é manual. |
+
+Repetir um pedido pago pode gerar custos adicionais. Para criar modelos, acrescentar idiomas ou comparar formulários, consulte [Trabalhar com XLSForms](README.md#trabalhar-com-xlsforms).
