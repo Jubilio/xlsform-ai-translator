@@ -118,6 +118,27 @@
         <p id="analysis" class="metrics"></p>
         <button class="button primary" id="free-start" data-i18n="startFree"></button>
         <p class="muted" id="free-hint" data-i18n="freeHint"></p>
+        <details id="direct-openai">
+          <summary data-i18n="personalTitle"></summary>
+          <p class="muted" data-i18n="personalRoute"></p>
+          <label><span data-i18n="personalInput"></span>
+            <input type="password" id="direct-key" maxlength="500" autocomplete="off" spellcheck="false" />
+          </label>
+          <details id="key-storage">
+            <summary data-i18n="storageTitle"></summary>
+            <p class="muted" data-i18n="storageHelp"></p>
+            <label><span data-i18n="passwordLabel"></span>
+              <input id="key-password" type="password" autocomplete="off" />
+            </label>
+            <button class="button secondary" id="key-save" data-i18n="saveLocal"></button>
+            <button class="button secondary" id="key-unlock" data-i18n="unlockLocal" hidden></button>
+            <button class="button ghost" id="key-delete" data-i18n="deleteLocal" hidden></button>
+          </details>
+          <p class="muted" data-i18n="testCost"></p>
+          <button class="button secondary" id="key-test" data-i18n="testKey"></button>
+          <p id="key-result" role="status" aria-live="polite"></p>
+          <button class="button primary" id="personal-start" data-i18n="personalStart"></button>
+        </details>
         <details id="provider-options">
           <summary data-i18n="otherProviders"></summary>
       <label>

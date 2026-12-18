@@ -19,7 +19,7 @@ export class OpenAIProvider implements TranslationProvider {
   async translate(input: ProviderInput): Promise<ProviderOutput> {
     const apiKey = this.userApiKey || process.env.OPENAI_API_KEY;
     if (!apiKey) throw new Error("OPENAI_API_KEY não está configurada no servidor.");
-    const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+    const baseUrl = ((!this.userApiKey && process.env.OPENAI_BASE_URL) || "https://api.openai.com/v1").replace(/\/$/, "");
     const configured = process.env.OPENAI_MODEL?.trim();
     // Existing Render services can retain the retired default after a deploy.
     const model = !configured || (configured === "gpt-5-mini" && baseUrl === "https://api.openai.com/v1")
@@ -61,6 +61,7 @@ export class OpenAIProvider implements TranslationProvider {
 
     const response = await fetchJson<OpenAIResponse>(`${baseUrl}/responses`, {
       method: "POST",
+      redirect: "error",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,

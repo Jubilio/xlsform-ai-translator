@@ -17,6 +17,7 @@ export interface UserCredentials {
 }
 
 export interface TranslationRequest {
+  personalOnly?: boolean;
   provider: ProviderName;
   sourceLanguage: string;
   sourceCode: string;

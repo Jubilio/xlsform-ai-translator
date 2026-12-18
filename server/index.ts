@@ -39,7 +39,7 @@ function cleanCredentials(value: unknown): UserCredentials {
 }
 
 app.post("/api/translate", async (request, response) => {
-  const body = request.body as Partial<ProviderInput> & { provider?: string; userCredentials?: unknown };
+  const body = request.body as Partial<ProviderInput> & { personalOnly?: boolean; provider?: string; userCredentials?: unknown };
   const selectedProvider = selectedProviderName(body.provider || "auto");
   let usingUserCredentials = false;
 
@@ -76,6 +76,9 @@ app.post("/api/translate", async (request, response) => {
 
     const credentials = cleanCredentials(body.userCredentials);
     usingUserCredentials = Boolean(credentials.apiKey);
+    if (body.personalOnly && (body.provider !== "openai" || !usingUserCredentials)) {
+      return response.status(400).json({ code: "INVALID_REQUEST", reason: "AUTH", provider: "openai" });
+    }
     if (selectedProvider === "microsoft" && usingUserCredentials && !credentials.region) {
       return response.status(400).json({ error: "A região do Microsoft Translator é obrigatória.", code: "MISSING_REGION" });
     }

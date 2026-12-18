@@ -60,3 +60,29 @@ it("does not send a different provider's key on a mismatched response", async ()
   await expect(translateBatch({ ...request, provider: "google" })).rejects.toMatchObject({ personal: false });
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+const direct = { ...request, personalOnly: true, userCredentials: { apiKey: "example-only" } };
+
+it("sends personal credentials on the first and only request", async () => {
+  const fetch = setup().mockReset().mockResolvedValueOnce(Response.json({
+    provider: "openai", credentialSource: "user", translations: [{ id: "A1", text: "Água" }]
+  }));
+  await expect(translateBatch(direct)).resolves.toMatchObject({ credentialSource: "user" });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual(direct);
+});
+
+it("never retries personal requests even if the server suggests fallback", async () => {
+  const fetch = setup("another-key");
+  await expect(translateBatch(direct)).rejects.toThrow("chave pessoal");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("fails closed on missing credentials or unexpected server credentials", async () => {
+  const fetch = setup().mockReset().mockResolvedValueOnce(Response.json({
+    provider: "openai", credentialSource: "server", translations: []
+  }));
+  await expect(translateBatch({ ...direct, userCredentials: undefined })).rejects.toThrow();
+  expect(fetch).not.toHaveBeenCalled();
+  await expect(translateBatch(direct)).rejects.toThrow();
+});

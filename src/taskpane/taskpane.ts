@@ -1,5 +1,6 @@
 import "./taskpane.css";
 import { estimate, parseGlossary, prepare, remember, type Memory } from "../services/assistant";
+import { saveKey, unlockKey, hasSavedKey, deleteSavedKey } from "../services/key-vault";
 import { translateBatch, TranslationFailure } from "../services/api.service";
 import {
   addLanguagesToXLSForm,
@@ -65,6 +66,22 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     memory: "Reutilizar traduções aprovadas nesta sessão",
     forget: "Limpar memória da sessão",
     forgot: "Memória limpa.",
+    personalTitle: "OpenAI · minha chave",
+    personalInput: "Chave pessoal da OpenAI",
+    personalRoute: "O servidor encaminha o pedido à OpenAI usando apenas a sua chave. A sua conta da API paga a utilização.",
+    storageTitle: "Guardar ou desbloquear neste dispositivo",
+    storageHelp: "Crie uma senha diferente da chave. Ao reabrir o suplemento, use a senha para desbloquear a cópia cifrada. Se a perder, apague a cópia e guarde a chave de novo.",
+    passwordLabel: "Senha local (mínimo 12 caracteres)",
+    saveLocal: "Guardar chave", unlockLocal: "Desbloquear chave", deleteLocal: "Apagar chave guardada",
+    savedLocal: "Chave cifrada e guardada neste dispositivo.",
+    unlocked: "Chave desbloqueada.", removed: "Chave removida.",
+    storageFail: "Não foi possível guardar. Verifique a senha e o armazenamento local.",
+    unlockFail: "Verifique a senha e tente desbloquear novamente.",
+    deleteFail: "Não foi possível apagar a chave.",
+    testCost: "O teste traduz apenas «Water», sem dados do Excel. Pode ter um pequeno custo.",
+    testKey: "Testar chave", testingKey: "A testar a chave…", testOK: "Teste concluído. A OpenAI traduziu com a sua chave.",
+    testFail: "Não foi possível validar a resposta da OpenAI.",
+    personalStart: "Continuar com a minha chave", missingKey: "Introduza ou desbloqueie a sua chave.",
     startFree: "Continuar grátis com MyMemory",
     freeHint: "Sem chave. Reveja o resumo antes de enviar. Não use dados confidenciais.",
     otherProviders: "OpenAI, outros serviços e demonstração",
@@ -227,6 +244,22 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     memory: "Reuse approved translations in this session",
     forget: "Clear session memory",
     forgot: "Memory cleared.",
+    personalTitle: "OpenAI · my key",
+    personalInput: "Personal OpenAI key",
+    personalRoute: "The server forwards requests to OpenAI using only your key. Your API account pays for usage.",
+    storageTitle: "Save or unlock on this device",
+    storageHelp: "Choose a password different from your key. Unlock the encrypted copy with this password when reopening the add-in. If lost, delete the copy and save your key again.",
+    passwordLabel: "Local password (at least 12 characters)",
+    saveLocal: "Save key", unlockLocal: "Unlock key", deleteLocal: "Delete saved key",
+    savedLocal: "Key encrypted and saved on this device.",
+    unlocked: "Key unlocked.", removed: "Key removed.",
+    storageFail: "Could not save. Check your password and local storage.",
+    unlockFail: "Check your password and try unlocking again.",
+    deleteFail: "Could not delete the key.",
+    testCost: "The test translates only “Water” without Excel data. A small charge may apply.",
+    testKey: "Test key", testingKey: "Testing key…", testOK: "Test passed. OpenAI translated using your key.",
+    testFail: "Could not validate the OpenAI response.",
+    personalStart: "Continue with my key", missingKey: "Enter or unlock your key.",
     startFree: "Continue free with MyMemory",
     freeHint: "No key needed. Review before sending. Do not use confidential data.",
     otherProviders: "OpenAI, other services and demo",
@@ -768,10 +801,10 @@ function acceptAnalysis(plan: TranslationPlan): void {
   step(2);
 }
 
-async function makeQuote(plan: TranslationPlan, freeRequested = false) {
+async function makeQuote(plan: TranslationPlan, freeRequested = false, personalOnly = false) {
   const source = selectedLanguage("source-language");
   const target = selectedLanguage("target-language");
-  let provider: ProviderName = freeRequested ? "mymemory" : input("provider").value as ProviderName;
+  let provider: ProviderName = personalOnly ? "openai" : freeRequested ? "mymemory" : input("provider").value as ProviderName;
   let custom: Record<string, string>;
   try {
     custom = parseGlossary(input("terms").value);
@@ -789,7 +822,7 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false) {
   const glossary = { ...builtIn, ...(provider === "openai" ? custom : {}) };
   const style = element<HTMLSelectElement>("locale-style");
   const localeStyle = target.code === "pt" ? style.value : style.options[2]?.value ?? "";
-  const context = JSON.stringify([direction, provider, localeStyle, builtIn, custom]);
+  const context = JSON.stringify([direction, provider, personalOnly, localeStyle, builtIn, custom]);
   const enabled = input("memory").checked;
   const free = provider === "mymemory";
   const prepared = prepare(plan.jobs, free ? { ...builtIn, ...custom } : custom, enabled ? memory.get(context) : undefined);
@@ -801,7 +834,7 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false) {
   }).length, 0);
   const incoming = Math.ceil(payloadLength / 4) + batches.length * 200;
   const outgoing = Math.ceil(prepared.characters / 4) + prepared.requests.length * 16;
-  return { ...prepared, provider, source, target, glossary, localeStyle, context, enabled, batches, incoming, outgoing };
+  return { ...prepared, personalOnly, provider, source, target, glossary, localeStyle, context, enabled, batches, incoming, outgoing };
 }
 
 function showQuote(data: NonNullable<typeof quote>): void {
@@ -814,7 +847,7 @@ function showQuote(data: NonNullable<typeof quote>): void {
   const tokens = provider === "openai";
   const free = provider === "mock" || provider === "mymemory" || !requests.length;
   element("free-notice").hidden = provider !== "mymemory" || !requests.length;
-  element("quote-title").textContent = requests.length ? provider.toUpperCase() + " · " + direction : t("local");
+  element("quote-title").textContent = requests.length ? (data.personalOnly ? t("personalTitle") : provider.toUpperCase()) + " · " + direction : t("local");
   element("stats").textContent = t("stats", { hits, matches, count: requests.length, chars: characters });
   element("repetitions").hidden = !data.duplicates;
   const list = element("repeat-list");
@@ -826,6 +859,7 @@ function showQuote(data: NonNullable<typeof quote>): void {
     list.appendChild(li);
   }
   element("prices").hidden = free;
+  element("key-route").textContent = t(data.personalOnly ? "personalRoute" : "keyRoute");
   element("key-route").hidden = free;
   element("out-label").hidden = !tokens;
   element("unit").textContent = t(tokens ? "inRate" : "charRate");
@@ -865,6 +899,7 @@ async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quo
     if (provider === "mymemory") element("progress-card").scrollIntoView({ block: "nearest" });
     const response = await translateBatch({
       provider,
+      ...(data.personalOnly ? { personalOnly: true, userCredentials: { apiKey: input("direct-key").value.trim() } } : {}),
       sourceLanguage: source.name,
       sourceCode: source.code,
       targetLanguage: target.name,
@@ -1262,7 +1297,62 @@ Office.onReady((info) => {
     memory.clear();
     element("memory-status").textContent = t("forgot");
   });
-  const previewService = (free = false) => runStage(async () => {
+  const key = input("direct-key");
+  const password = input("key-password");
+  const result = element("key-result");
+  const syncStorage = () => {
+    let saved = false;
+    try { saved = hasSavedKey(); } catch { /* Manual entry still works. */ }
+    element("key-save").hidden = saved;
+    element("key-unlock").hidden = element("key-delete").hidden = !saved;
+    return saved;
+  };
+  element<HTMLDetailsElement>("key-storage").open = syncStorage();
+  key.addEventListener("input", () => { result.textContent = ""; });
+  for (const action of ["save", "unlock", "delete", "test"]) {
+    element("key-" + action).addEventListener("click", async () => {
+      if (busy) return;
+      const apiKey = key.value.trim();
+      if (!apiKey && (action === "test" || action === "save")) {
+        result.textContent = t("missingKey");
+        key.focus();
+        return;
+      }
+      setBusy(true);
+      result.textContent = "";
+      try {
+        if (action === "save") {
+          await saveKey(apiKey, password.value);
+          result.textContent = t("savedLocal");
+        } else if (action === "unlock") {
+          key.value = await unlockKey(password.value);
+          result.textContent = t("unlocked");
+        } else if (action === "delete") {
+          deleteSavedKey();
+          key.value = "";
+          result.textContent = t("removed");
+        } else {
+          result.textContent = t("testingKey");
+          const response = await translateBatch({
+            provider: "openai", personalOnly: true, userCredentials: { apiKey },
+            sourceLanguage: "English", sourceCode: "en", targetLanguage: "Portuguese", targetCode: "pt",
+            localeStyle: "Neutral", glossary: {}, items: [{ id: "test", text: "Water" }]
+          });
+          const item = response.translations[0];
+          result.textContent = t(item?.id === "test" && typeof item.text === "string" && item.text.trim() ? "testOK" : "testFail");
+        }
+      } catch (error) {
+        result.textContent = error instanceof TranslationFailure ? error.message :
+          t(action === "save" ? "storageFail" : action + "Fail");
+      } finally {
+        if (action !== "test") password.value = "";
+        syncStorage();
+        setBusy(false);
+        result.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+  const previewService = (free = false, personalOnly = false) => runStage(async () => {
     if (free) toggleSettings(false);
     if (!analysed) return;
     // Recalculate the free quota after glossary and memory hits, before any network request.
@@ -1271,9 +1361,18 @@ Office.onReady((info) => {
       quote = null;
       step(2);
     }
-    quote = await makeQuote(analysed, free);
+    quote = await makeQuote(analysed, free, personalOnly);
     element("memory-status").textContent = "";
     step(3);
+  });
+  element("personal-start").addEventListener("click", () => {
+    if (!key.value.trim()) {
+      result.textContent = t("missingKey");
+      key.focus();
+      return;
+    }
+    password.value = "";
+    void previewService(false, true);
   });
   element("prepare").addEventListener("click", () => previewService());
   for (const id of ["free-start", "free-retry"]) {
@@ -1285,6 +1384,13 @@ Office.onReady((info) => {
     element("send").focus();
   });
   element("change-key").addEventListener("click", () => {
+    if (quote?.provider === "openai") {
+      clearResult();
+      step(2);
+      element<HTMLDetailsElement>("direct-openai").open = true;
+      key.focus();
+      return;
+    }
     toggleSettings(true);
     window.dispatchEvent(new CustomEvent("xlsform-api-key-required", { detail: { provider: quote?.provider } }));
     element("personal-api-section").scrollIntoView({ block: "start" });

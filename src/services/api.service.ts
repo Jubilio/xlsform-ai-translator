@@ -26,6 +26,7 @@ function readUserCredentials(provider: ProviderName | undefined): UserCredential
 async function postTranslation(request: TranslationRequest): Promise<Response> {
   return fetch("/api/translate", {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request)
   }).catch(() => {
@@ -85,6 +86,15 @@ async function parseResponse(response: Response, personal = false): Promise<Tran
 }
 
 export async function translateBatch(request: TranslationRequest): Promise<TranslationResponse> {
+  if (request.personalOnly) {
+    const invalid = () => new TranslationFailure(
+      document.documentElement.lang === "en" ? "Could not confirm your personal OpenAI key." : "Não foi possível confirmar a chave pessoal da OpenAI.",
+      { provider: "openai", reason: "INVALID_RESPONSE" }, true);
+    if (request.provider !== "openai" || !request.userCredentials?.apiKey.trim()) throw invalid();
+    const result = await parseResponse(await postTranslation(request), true);
+    if (result.provider !== "openai" || result.credentialSource !== "user") throw invalid();
+    return result;
+  }
   if (request.provider === "mymemory") {
     return translateFree(request, document.documentElement.lang === "en");
   }

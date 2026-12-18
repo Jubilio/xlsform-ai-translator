@@ -2,7 +2,14 @@
 
 ## Se a OpenAI indicar um erro de facturação
 
-A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. Introduzir a chave só a disponibiliza na sessão. O painel tenta primeiro a chave do servidor e, em caso de falha do provedor, tenta a chave pessoal correspondente, se existir.
+A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. A opção de servidor pode recorrer à chave de sessão das definições se o provedor falhar.
+
+### Usar exclusivamente a sua chave OpenAI
+
+1. Após analisar o formulário, abra **OpenAI · minha chave** na etapa 2 e introduza a chave no campo protegido.
+2. Para reutilizá-la, abra **Guardar ou desbloquear neste dispositivo**, escolha uma senha exclusiva de pelo menos 12 caracteres e clique em **Guardar chave**. Ao reabrir o painel, use a senha e **Desbloquear chave**. A cópia cifrada (AES-GCM, PBKDF2-SHA256) fica no armazenamento local do suplemento, fora do ficheiro. Perder a senha ou limpar os dados locais exige voltar a introduzir a chave. Use **Apagar chave guardada** para remover a cópia local.
+3. **Testar chave** envia apenas a palavra «Water» para tradução e pode gerar um pequeno custo. **Continuar com a minha chave** abre a estimativa antes de enviar o formulário.
+4. Neste modo, o servidor do suplemento recebe a chave por HTTPS em cada pedido e encaminha-o à OpenAI sem guardar a chave nem tentar a do servidor. Esta chave é independente das definições de recuperação dos outros modos. Use apenas numa instalação de confiança.
 
 Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
 
