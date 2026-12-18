@@ -45,6 +45,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   for (const key of ENV_KEYS) {
     if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key];
   }
@@ -111,8 +112,26 @@ describe("GeminiProvider", () => {
     expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent");
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("gemini-key");
     expect(body.generationConfig.responseMimeType).toBe("application/json");
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
     expect(body.systemInstruction.parts[0].text).toContain("Translate from English to Portuguese");
     expect(result.translations).toEqual(translations);
+  });
+
+  it("leaves thinking to the model when GEMINI_THINKING_LEVEL is default", async () => {
+    vi.stubEnv("GEMINI_THINKING_LEVEL", "default");
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ translations }) }] } }]
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    await new GeminiProvider("gemini-key").translate(input);
+    expect(requestOf(fetchMock).body.generationConfig.thinkingConfig).toBeUndefined();
+  });
+
+  it("reports Gemini 429 as a rate limit, not billing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error: { code: 429, status: "RESOURCE_EXHAUSTED",
+      message: "You exceeded your current quota, please check your plan and billing details." } }, 429)));
+    const error = await new GeminiProvider("gemini-key").translate(input).catch((caught) => caught);
+    expect(providerFailure(error)).toBe("RATE_LIMIT");
   });
 
   it("fails clearly without a key", async () => {

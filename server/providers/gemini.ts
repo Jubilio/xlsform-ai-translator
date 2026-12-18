@@ -23,6 +23,8 @@ const GEMINI_SCHEMA = {
   required: ["translations"]
 };
 
+const GEMINI_TIMEOUT_MS = 120_000;
+
 export class GeminiProvider implements TranslationProvider {
   constructor(private readonly userApiKey?: string) {}
 
@@ -32,6 +34,11 @@ export class GeminiProvider implements TranslationProvider {
     // The -latest alias follows Google's current Flash model; pin GEMINI_MODEL for stable output.
     const model = process.env.GEMINI_MODEL?.trim() || "gemini-flash-latest";
     const baseUrl = (process.env.GEMINI_API_URL || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "");
+    // Translation needs little reasoning; the default (medium/high) thinking made 30-cell batches exceed the timeout.
+    // GEMINI_THINKING_LEVEL=default leaves the model's own setting, for models that reject thinkingLevel.
+    const thinkingLevel = (process.env.GEMINI_THINKING_LEVEL?.trim() || "low").toLowerCase();
+    const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA };
+    if (thinkingLevel !== "default") generationConfig.thinkingConfig = { thinkingLevel };
 
     const response = await fetchJson<GeminiResponse>(`${baseUrl}/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
@@ -40,9 +47,9 @@ export class GeminiProvider implements TranslationProvider {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: buildTranslationInstructions(input) }] },
         contents: [{ role: "user", parts: [{ text: buildTranslationPayload(input) }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA }
+        generationConfig
       })
-    });
+    }, GEMINI_TIMEOUT_MS);
 
     if (response.promptFeedback?.blockReason) throw new Error("O Gemini bloqueou o pedido. Formato de resposta Gemini inválido.");
     const text = (response.candidates?.[0]?.content?.parts || [])

@@ -285,9 +285,11 @@ TRANSLATION_PROVIDER=gemini
 GEMINI_API_KEY=coloque_a_chave_aqui
 # Opcional. Por omissão: gemini-flash-latest, que acompanha o modelo Flash actual.
 GEMINI_MODEL=gemini-flash-latest
+# Opcional. Por omissão: low. O raciocínio do modelo fica curto para a tradução não demorar.
+GEMINI_THINKING_LEVEL=low
 ```
 
-Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções.
+Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções. Se o modelo escolhido recusar `thinkingLevel`, defina `GEMINI_THINKING_LEVEL=default`.
 
 ### Serviço compatível com OpenAI (OpenRouter, Mistral, Groq, Ollama…)
 

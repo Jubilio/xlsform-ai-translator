@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gemini: raciocínio do modelo em `low` por omissão (`GEMINI_THINKING_LEVEL`) e tempo limite de 120 s, para que lotes de 30 células não excedam o tempo. O erro 429 do Gemini passa a aparecer como limite de pedidos, e não como problema de facturação.
 - O botão principal do primeiro passo passa a dizer **Traduzir selecção** / **Traduzir XLSForm** (antes "Analisar…"), e o primeiro passo chama-se **Escolher**.
 - Etapa **Configurar** reorganizada em três escolhas: **Grátis · MyMemory**, **Serviço do servidor** e **A minha chave**. A lista do servidor mostra só os provedores configurados e marca o padrão; os provedores aparecem agrupados entre modelos de IA e tradução automática.
 - **A minha chave** passa a funcionar com todos os provedores, não só com a OpenAI, com uma cópia cifrada por provedor e região do Azure para o Microsoft Translator.
