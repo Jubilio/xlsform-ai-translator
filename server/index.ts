@@ -5,6 +5,7 @@ import path from "node:path";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
+import { checkAccess, ServerKeyBudget } from "./utils/access.js";
 import { configuredProviders, isProviderName, providerCatalog, PROVIDERS, resolveProvider, selectedProviderName } from "./providers/index.js";
 import type { ProviderInput } from "./types.js";
 
@@ -15,6 +16,7 @@ const maxTextLength = Number(process.env.MAX_TEXT_LENGTH || 5000);
 const maxBatchCharacters = Number(process.env.MAX_BATCH_CHARACTERS || 5000);
 
 type UserCredentials = { apiKey?: string; region?: string };
+const serverKeyBudget = new ServerKeyBudget();
 
 app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: false, contentSecurityPolicy: false }));
@@ -81,6 +83,23 @@ app.post("/api/translate", async (request, response) => {
     }
     if (selectedProvider === "microsoft" && usingUserCredentials && !credentials.region) {
       return response.status(400).json({ error: "A região do Microsoft Translator é obrigatória.", code: "MISSING_REGION" });
+    }
+
+    const denial = checkAccess({
+      origin: request.get("origin"),
+      host: request.get("host"),
+      accessCode: request.get("x-access-code"),
+      ip: request.ip || "unknown",
+      usesServerKey: !usingUserCredentials && selectedProvider !== "mock",
+      characters: batchCharacters
+    }, serverKeyBudget);
+    if (denial) {
+      return response.status(denial.status).json({
+        code: "ACCESS_DENIED",
+        reason: denial.reason,
+        provider: selectedProvider,
+        allowUserKey: denial.reason !== "ORIGIN" && isProviderName(selectedProvider) && PROVIDERS[selectedProvider].acceptsUserKey
+      });
     }
 
     const provider = resolveProvider(body.provider || "auto", credentials);

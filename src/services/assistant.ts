@@ -1,5 +1,5 @@
 import type { PendingTranslation } from "../types";
-import { protectText } from "../utils/protection";
+import { protectGlossaryTerms, protectText } from "../utils/protection";
 import { unsafeTranslation } from "./validation.service";
 
 export function parseGlossary(text: string): Record<string, string> {
@@ -35,7 +35,12 @@ export function remember(memory: Memory, context: string, jobs: PendingTranslati
   memory.set(context, entries);
 }
 
-export function prepare(jobs: PendingTranslation[], custom: Record<string, string>, memory?: Map<string, string>) {
+export function prepare(
+  jobs: PendingTranslation[],
+  custom: Record<string, string>,
+  memory?: Map<string, string>,
+  terms: Record<string, string> = {}
+) {
   const groups = new Map<string, PendingTranslation[]>();
   const requests: PendingTranslation[] = [];
   const tokenMaps = new Map<string, Record<string, string>>();
@@ -59,7 +64,7 @@ export function prepare(jobs: PendingTranslation[], custom: Record<string, strin
       else hits++;
     } else {
       delete job.localSource;
-      const protectedValue = protectText(job.original);
+      const protectedValue = protectGlossaryTerms(protectText(job.original), terms);
       job.protectedText = protectedValue.text;
       tokenMaps.set(job.id, protectedValue.tokens);
       characters += Array.from(job.protectedText).length;

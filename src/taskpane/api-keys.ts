@@ -24,7 +24,9 @@ const TEXT = {
     required: "Introduza a chave do serviço seleccionado.",
     configure: "Configurar chave pessoal",
     ready: "Chave introduzida. Só será verificada se for usada numa tradução.",
-    cleared: "As chaves pessoais foram removidas desta sessão."
+    cleared: "As chaves pessoais foram removidas desta sessão.",
+    accessCode: "Código de acesso do servidor",
+    accessHelp: "Só é preciso se o administrador definiu um código. Fica apenas nesta sessão."
   },
   en: {
     title: "Optional personal key",
@@ -47,7 +49,9 @@ const TEXT = {
     required: "Enter the key for the selected service.",
     configure: "Configure personal key",
     ready: "Key entered. It will only be checked if used for a translation.",
-    cleared: "Personal keys were removed from this session."
+    cleared: "Personal keys were removed from this session.",
+    accessCode: "Server access code",
+    accessHelp: "Only needed if your administrator set one. It stays in this session only."
   }
 } as const;
 
@@ -97,7 +101,9 @@ function setText(): void {
     "personal-api-gemini-help": "gemini",
     "personal-api-compatible-help": "compatible",
     "personal-api-libretranslate-help": "libretranslate",
-    "personal-api-configure": "configure"
+    "personal-api-configure": "configure",
+    "access-code-label": "accessCode",
+    "access-code-help": "accessHelp"
   };
   for (const [id, key] of Object.entries(mappings)) {
     const node = el(id);
@@ -164,6 +170,15 @@ function revealPanel(provider?: SupportedProvider, failed = false): void {
 
 function initialise(): void {
   setText();
+  const accessCode = el<HTMLInputElement>("access-code");
+  if (accessCode) {
+    accessCode.value = sessionStorage.getItem("xlsform-access-code") || "";
+    accessCode.addEventListener("input", () => {
+      const value = accessCode.value.trim();
+      if (value) sessionStorage.setItem("xlsform-access-code", value);
+      else sessionStorage.removeItem("xlsform-access-code");
+    });
+  }
   el("personal-api-configure")?.addEventListener("click", () => revealPanel());
   el<HTMLSelectElement>("personal-api-provider")?.addEventListener("change", loadProviderCredentials);
   el<HTMLInputElement>("personal-api-key")?.addEventListener("input", saveCurrentCredentials);
