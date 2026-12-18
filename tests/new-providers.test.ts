@@ -134,6 +134,18 @@ describe("GeminiProvider", () => {
     expect(providerFailure(error)).toBe("RATE_LIMIT");
   });
 
+  it.each([
+    ["GenerateRequestsPerDayPerProjectPerModel-FreeTier", "limit: 20", "QUOTA"],
+    ["GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "limit: 10", "RATE_LIMIT"],
+    ["GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "limit: 0", "BILLING"]
+  ])("tells a %s 429 (%s) apart", async (quotaId, limit, reason) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error: { code: 429, status: "RESOURCE_EXHAUSTED",
+      message: `You exceeded your current quota, please check your plan and billing details. * Quota exceeded for metric: generate_content_free_tier_requests, ${limit}, model: gemini-x`,
+      details: [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{ quotaId }] }] } }, 429)));
+    const error = await new GeminiProvider("gemini-key").translate(input).catch((caught) => caught);
+    expect(providerFailure(error)).toBe(reason);
+  });
+
   it("fails clearly without a key", async () => {
     const error = await new GeminiProvider().translate(input).catch((caught) => caught);
     expect(providerFailure(error)).toBe("NOT_CONFIGURED");

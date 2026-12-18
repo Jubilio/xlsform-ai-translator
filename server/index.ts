@@ -120,7 +120,9 @@ app.post("/api/translate", async (request, response) => {
     return response.json({ ...output, credentialSource: usingUserCredentials ? "user" : "server" });
   } catch (error) {
     const reason = providerFailure(error);
-    console.error("[translate]", reason);
+    // Metadata only: never log provider messages, keys or the user's text.
+    const upstream = error instanceof ProviderHttpError ? ` ${error.status} ${error.code} ${error.quotaIds.join(",")}`.trimEnd() : "";
+    console.error("[translate]", reason, selectedProvider + upstream);
     return response.status(502).json({
       error: usingUserCredentials
         ? "A tradução falhou com a chave fornecida. Confirme a chave, créditos, região e permissões do provedor."
