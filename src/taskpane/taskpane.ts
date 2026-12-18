@@ -27,6 +27,7 @@ import type {
   ValidationCheck,
   XLSFormValidationIssue
 } from "../types";
+import { LLM_PROVIDERS, SERVER_PROVIDERS } from "../types";
 
 const LANGUAGES: LanguageOption[] = [
   { name: "English", code: "en", headerName: "English" },
@@ -133,6 +134,7 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     freeSource: "O MyMemory requer um idioma de origem. Volte à análise e escolha o idioma.",
     freeLimit: "O pedido excede 5.000 caracteres. Seleccione menos células ou escolha outro provedor.",
     providerDemo: "Demonstração sem API",
+    compatibleProvider: "Compatível OpenAI (OpenRouter, Mistral, Ollama…)",
     xlsformOptions: "Opções XLSForm",
     useGlossary: "Usar glossário humanitário",
     overwriteExisting: "Substituir traduções existentes",
@@ -311,6 +313,7 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     freeSource: "MyMemory needs a source language. Go back to analysis and select one.",
     freeLimit: "Over 5,000 characters. Select fewer cells or choose another provider.",
     providerDemo: "Demo without API",
+    compatibleProvider: "OpenAI-compatible (OpenRouter, Mistral, Ollama…)",
     xlsformOptions: "XLSForm options",
     useGlossary: "Use humanitarian glossary",
     overwriteExisting: "Replace existing translations",
@@ -815,11 +818,11 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false, personalO
     const response = await fetch("/api/providers");
     if (!response.ok) throw new Error(t("serverFail"));
     const name = String((await response.json()).defaultProvider).toLowerCase();
-    if (!["openai","deepl","google","microsoft","mock"].includes(name)) throw new Error(t("serverFail"));
+    if (!SERVER_PROVIDERS.includes(name as ProviderName)) throw new Error(t("serverFail"));
     provider = name as ProviderName;
   }
   const builtIn = input("use-glossary").checked ? getBuiltInGlossary(source.code, target.code) : {};
-  const glossary = { ...builtIn, ...(provider === "openai" ? custom : {}) };
+  const glossary = { ...builtIn, ...(LLM_PROVIDERS.includes(provider) ? custom : {}) };
   const style = element<HTMLSelectElement>("locale-style");
   const localeStyle = target.code === "pt" ? style.value : style.options[2]?.value ?? "";
   const context = JSON.stringify([direction, provider, personalOnly, localeStyle, builtIn, custom]);
@@ -844,7 +847,7 @@ function showQuote(data: NonNullable<typeof quote>): void {
     input("rate").value = "";
     input("out-rate").value = "";
   }
-  const tokens = provider === "openai";
+  const tokens = LLM_PROVIDERS.includes(provider);
   const free = provider === "mock" || provider === "mymemory" || !requests.length;
   element("free-notice").hidden = provider !== "mymemory" || !requests.length;
   element("quote-title").textContent = requests.length ? (data.personalOnly ? t("personalTitle") : provider.toUpperCase()) + " · " + direction : t("local");
@@ -872,7 +875,7 @@ function updateCost(): void {
   if (!quote) return;
   const { provider, incoming, outgoing, characters } = quote;
   const rate = input("rate").value;
-  const cost = provider === "mock" || provider === "mymemory" ? 0 : provider === "openai"
+  const cost = provider === "mock" || provider === "mymemory" ? 0 : LLM_PROVIDERS.includes(provider)
     ? estimate(incoming, outgoing, rate, input("out-rate").value)
     : estimate(characters, 0, rate);
   element("cost").textContent = cost === null ? (element<HTMLDetailsElement>("prices").open ? t("unknown") : "") : t("cost", {

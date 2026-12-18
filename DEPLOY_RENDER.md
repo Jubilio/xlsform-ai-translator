@@ -67,6 +67,54 @@ GOOGLE_TRANSLATE_API_URL=https://translation.googleapis.com/language/translate/v
 
 Active previamente a Cloud Translation API e utilize uma API key restrita a esse serviço.
 
+### Anthropic Claude
+
+```env
+TRANSLATION_PROVIDER=anthropic
+ANTHROPIC_API_KEY=SUA_CHAVE
+# Opcional. Por omissão: claude-opus-5-5. Para reduzir custos: claude-haiku-5-5.
+ANTHROPIC_MODEL=claude-opus-5-5
+# Opcional: low (padrão), medium, high.
+ANTHROPIC_EFFORT=low
+```
+
+Crie a chave na Claude Console. Com modelos Opus, Sonnet ou Fable, o backend pede à Anthropic que repita o pedido noutro modelo se o primeiro recusar.
+
+### Google Gemini
+
+```env
+TRANSLATION_PROVIDER=gemini
+GEMINI_API_KEY=SUA_CHAVE
+# Opcional. Por omissão: gemini-flash-latest, que acompanha o modelo Flash actual.
+GEMINI_MODEL=gemini-flash-latest
+```
+
+Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções.
+
+### Serviço compatível com OpenAI (OpenRouter, Mistral, Groq, Ollama…)
+
+```env
+TRANSLATION_PROVIDER=compatible
+COMPATIBLE_BASE_URL=https://openrouter.ai/api/v1
+COMPATIBLE_MODEL=nome-do-modelo-no-servico
+COMPATIBLE_API_KEY=SUA_CHAVE
+# Nome mostrado nas mensagens de erro.
+COMPATIBLE_LABEL=OpenRouter
+```
+
+Qualquer serviço com o endpoint `/chat/completions` funciona. Para um Ollama local use `COMPATIBLE_BASE_URL=http://localhost:11434/v1` e deixe a chave vazia. O endereço e o modelo ficam só no servidor: uma chave pessoal nunca pode desviar o pedido para outro endereço.
+
+### LibreTranslate (gratuito e auto-alojável)
+
+```env
+TRANSLATION_PROVIDER=libretranslate
+LIBRETRANSLATE_URL=https://libretranslate.example.org
+# Opcional: só é preciso se o servidor exigir chave (por exemplo libretranslate.com).
+LIBRETRANSLATE_API_KEY=
+```
+
+Uma organização pode alojar o seu próprio LibreTranslate (`docker run -p 5000:5000 libretranslate/libretranslate`) para que os textos do formulário não saiam da sua infra-estrutura. O glossário personalizado continua a ser aplicado localmente antes do envio.
+
 Nunca coloque chaves no GitHub, no `manifest.xml` ou no frontend.
 
 ## 4. Testar o deploy

@@ -1,4 +1,5 @@
-type SupportedProvider = "openai" | "deepl" | "microsoft" | "google";
+const SUPPORTED = ["openai", "anthropic", "gemini", "compatible", "deepl", "microsoft", "google", "libretranslate"] as const;
+type SupportedProvider = typeof SUPPORTED[number];
 type UiLanguage = "pt" | "en";
 
 const TEXT = {
@@ -16,6 +17,10 @@ const TEXT = {
     deepl: "DeepL: crie uma conta API Free ou Pro e copie a Authentication Key na área da conta.",
     microsoft: "Microsoft Translator: crie um recurso Translator no Azure. Copie uma key e a respectiva região.",
     google: "Google Cloud Translation: active a Cloud Translation API no Google Cloud e crie uma API key com restrição para esse serviço.",
+    anthropic: "Anthropic Claude: crie uma conta na Claude Console, adicione créditos e gere uma API key em Settings › API keys.",
+    gemini: "Google Gemini: abra o Google AI Studio e crie uma API key para a Gemini API.",
+    compatible: "Compatível OpenAI: o endereço e o modelo são definidos pelo administrador do servidor. Introduza a chave desse serviço (por exemplo, OpenRouter ou Mistral).",
+    libretranslate: "LibreTranslate: use a chave do servidor LibreTranslate configurado pelo administrador. Servidores próprios podem não exigir chave.",
     required: "Introduza a chave do serviço seleccionado.",
     configure: "Configurar chave pessoal",
     ready: "Chave introduzida. Só será verificada se for usada numa tradução.",
@@ -35,6 +40,10 @@ const TEXT = {
     deepl: "DeepL: create an API Free or Pro account and copy the Authentication Key from your account area.",
     microsoft: "Microsoft Translator: create a Translator resource in Azure. Copy one key and its matching region.",
     google: "Google Cloud Translation: enable the Cloud Translation API in Google Cloud and create an API key restricted to that service.",
+    anthropic: "Anthropic Claude: create a Claude Console account, add credits, and generate an API key under Settings › API keys.",
+    gemini: "Google Gemini: open Google AI Studio and create an API key for the Gemini API.",
+    compatible: "OpenAI-compatible: the server administrator sets the address and model. Enter the key for that service (for example OpenRouter or Mistral).",
+    libretranslate: "LibreTranslate: use the key for the LibreTranslate server set by the administrator. Self-hosted servers may need no key.",
     required: "Enter the key for the selected service.",
     configure: "Configure personal key",
     ready: "Key entered. It will only be checked if used for a translation.",
@@ -46,7 +55,11 @@ const providerLinks: Record<SupportedProvider, string> = {
   openai: "https://platform.openai.com/api-keys",
   deepl: "https://www.deepl.com/your-account/keys",
   microsoft: "https://portal.azure.com/",
-  google: "https://console.cloud.google.com/apis/credentials"
+  google: "https://console.cloud.google.com/apis/credentials",
+  anthropic: "https://platform.claude.com/settings/keys",
+  gemini: "https://aistudio.google.com/apikey",
+  compatible: "https://openrouter.ai/settings/keys",
+  libretranslate: "https://portal.libretranslate.com/"
 };
 
 function el<T extends HTMLElement>(id: string): T | null {
@@ -63,7 +76,7 @@ function storageKey(provider: SupportedProvider): string {
 
 function selectedProvider(): SupportedProvider {
   const value = el<HTMLSelectElement>("personal-api-provider")?.value;
-  return value === "deepl" || value === "microsoft" || value === "google" ? value : "openai";
+  return (SUPPORTED as readonly string[]).includes(value || "") ? value as SupportedProvider : "openai";
 }
 
 function setText(): void {
@@ -80,6 +93,10 @@ function setText(): void {
     "personal-api-deepl-help": "deepl",
     "personal-api-microsoft-help": "microsoft",
     "personal-api-google-help": "google",
+    "personal-api-anthropic-help": "anthropic",
+    "personal-api-gemini-help": "gemini",
+    "personal-api-compatible-help": "compatible",
+    "personal-api-libretranslate-help": "libretranslate",
     "personal-api-configure": "configure"
   };
   for (const [id, key] of Object.entries(mappings)) {
@@ -158,7 +175,7 @@ function initialise(): void {
     setText();
   });
   el("personal-api-clear")?.addEventListener("click", () => {
-    (["openai", "deepl", "microsoft", "google"] as SupportedProvider[]).forEach((provider) => sessionStorage.removeItem(storageKey(provider)));
+    SUPPORTED.forEach((provider) => sessionStorage.removeItem(storageKey(provider)));
     sessionStorage.removeItem("xlsform-api-region-microsoft");
     loadProviderCredentials();
     window.dispatchEvent(new CustomEvent("xlsform-key-changed"));

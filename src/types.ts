@@ -1,4 +1,9 @@
-export type ProviderName = "auto" | "mymemory" | "openai" | "deepl" | "microsoft" | "google" | "mock";
+export type ProviderName = "auto" | "mymemory" | "openai" | "anthropic" | "gemini" | "compatible" | "deepl" | "microsoft" | "google" | "libretranslate" | "mock";
+
+/** Providers that send the glossary and writing style to a language model and are billed by token. */
+export const LLM_PROVIDERS: readonly ProviderName[] = ["openai", "anthropic", "gemini", "compatible"];
+
+export const SERVER_PROVIDERS: readonly ProviderName[] = ["openai", "anthropic", "gemini", "compatible", "deepl", "microsoft", "google", "libretranslate", "mock"];
 
 export interface LanguageOption {
   name: string;

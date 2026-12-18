@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Novos provedores: Anthropic Claude, Google Gemini, qualquer serviço compatível com OpenAI Chat Completions (OpenRouter, Mistral, Groq, Ollama…) e LibreTranslate.
+- Registo único de provedores no backend: cada provedor novo é um ficheiro e uma entrada em `server/providers/index.ts`.
+- Regras de tradução partilhadas por todos os provedores LLM, incluindo glossário personalizado, estilo e protecção de placeholders.
+- `/api/providers` passa a devolver o catálogo de provedores e o estado de configuração de cada um.
 - Google Cloud Translation — Basic v2 como novo provedor do backend e das chaves pessoais de fallback.
 - Detecção automática do idioma de origem para **Traduzir selecção**, suportada por todos os provedores reais.
 - Lotes limitados simultaneamente a 30 células e aproximadamente 4.500 caracteres para reduzir erros de tamanho e latência.

@@ -35,3 +35,21 @@ services:
         sync: false
       - key: AZURE_TRANSLATOR_ENDPOINT
         value: https://api.cognitive.microsofttranslator.com
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-opus-5-5
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      - key: COMPATIBLE_BASE_URL
+        sync: false
+      - key: COMPATIBLE_MODEL
+        sync: false
+      - key: COMPATIBLE_API_KEY
+        sync: false
+      - key: LIBRETRANSLATE_URL
+        sync: false
+      - key: LIBRETRANSLATE_API_KEY
+        sync: false
