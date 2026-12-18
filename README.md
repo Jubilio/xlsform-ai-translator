@@ -325,8 +325,8 @@ Depois de alterar `.env`, reinicie `npm run dev`.
 | **Adicionar idiomas** | Para ampliar um XLSForm existente | Acrescenta apenas as colunas linguísticas ausentes e preserva os dados existentes |
 | **Analisar estrutura** | Antes de traduzir o formulário | Mostra idiomas reconhecidos, colunas a criar, células traduzíveis e células ignoradas |
 | **Comparar com referência** | Para validar uma adaptação contra um formulário canónico | Detecta perguntas, listas, opções e tipos obrigatórios ausentes ou alterados |
-| **Analisar selecção** | Para traduzir células específicas | Gera uma pré-visualização editável do intervalo seleccionado |
-| **Analisar XLSForm** | Para processar as folhas seleccionadas | Traduz colunas linguísticas e, quando seleccionado, `settings.form_title` |
+| **Traduzir selecção** | Para traduzir células específicas | Gera uma pré-visualização editável do intervalo seleccionado |
+| **Traduzir XLSForm** | Para processar as folhas seleccionadas | Traduz colunas linguísticas e, quando seleccionado, `settings.form_title` |
 
 ### Criar um modelo XLSForm
 
@@ -367,13 +367,13 @@ O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a análise, co
 
 1. Seleccione uma célula ou intervalo com texto.
 2. Escolha os idiomas de origem e destino.
-3. No modo **Selecção**, clique em **Analisar selecção**. Escolha como traduzir, clique em **Continuar** e depois em **Traduzir**.
+3. No modo **Selecção**, clique em **Traduzir selecção**. Escolha como traduzir, clique em **Continuar** e depois em **Traduzir**.
 4. Reveja e edite as propostas.
 5. Clique em **Aplicar traduções**.
 
 A tradução escreve o resultado no bloco correspondente à direita da selecção e mantém a formatação. Fórmulas, números e células vazias na origem são ignorados. Se o bloco de destino já contiver dados ou fórmulas, active **Substituir traduções existentes** para substituir as células correspondentes; com a opção desactivada, o suplemento bloqueia a operação para proteger o conteúdo existente.
 
-Se não souber o idioma de origem, escolha **Detectar automaticamente**. Esta opção está disponível para **Analisar selecção** e deixa o provedor detectar o idioma de cada texto. Para traduzir um XLSForm completo, é necessário seleccionar um idioma de origem explícito porque o Add-in utiliza esse idioma para identificar as colunas, como `label::English`.
+Se não souber o idioma de origem, escolha **Detectar automaticamente**. Esta opção está disponível para **Traduzir selecção** e deixa o provedor detectar o idioma de cada texto. Para traduzir um XLSForm completo, é necessário seleccionar um idioma de origem explícito porque o Add-in utiliza esse idioma para identificar as colunas, como `label::English`.
 
 Para reduzir falhas e latência, cada pedido contém no máximo 30 células e aproximadamente 4.500 caracteres. Textos maiores são automaticamente separados em pedidos adicionais.
 
@@ -407,7 +407,7 @@ O ficheiro de referência é lido localmente no painel do Excel e não é enviad
 2. Escolha, por exemplo, `English` → `Portuguese`.
 3. Mantenha `survey` e `choices` seleccionadas.
 4. Clique em **Analisar estrutura** para verificar quantas células serão processadas.
-5. Clique em **Analisar XLSForm**, escolha como traduzir e avance para **Continuar** e **Traduzir**.
+5. Clique em **Traduzir XLSForm**, escolha como traduzir e avance para **Continuar** e **Traduzir**.
 6. Reveja e edite as traduções propostas.
 7. Clique em **Aplicar traduções**.
 
