@@ -1,4 +1,4 @@
-export type ProviderName = "openai" | "deepl" | "microsoft" | "google" | "mock";
+export type ProviderName = "openai" | "deepl" | "microsoft" | "google" | "anthropic" | "gemini" | "compatible" | "libretranslate" | "mock";
 
 export interface TranslationItem {
   id: string;

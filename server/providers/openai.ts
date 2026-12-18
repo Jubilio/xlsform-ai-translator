@@ -1,5 +1,6 @@
 import type { ProviderInput, ProviderOutput, TranslationProvider } from "../types.js";
 import { fetchJson } from "../utils/http.js";
+import { buildTranslationInstructions, buildTranslationPayload, parseTranslations, TRANSLATION_SCHEMA } from "../utils/llm-prompt.js";
 
 interface OpenAIResponse {
   output?: Array<{ content?: Array<{ type?: string; text?: string }> }>;
@@ -25,39 +26,8 @@ export class OpenAIProvider implements TranslationProvider {
     const model = !configured || (configured === "gpt-5-mini" && baseUrl === "https://api.openai.com/v1")
       ? "gpt-5.4-mini" : configured;
 
-    const glossaryLines = Object.entries(input.glossary)
-      .map(([source, target]) => `${source} => ${target}`)
-      .join("\n");
-
-    const system = [
-      "You are a professional humanitarian questionnaire translator.",
-      input.sourceCode.toLowerCase() === "auto"
-        ? `Detect the source language of each item and translate it to ${input.targetLanguage}.`
-        : `Translate from ${input.sourceLanguage} to ${input.targetLanguage}.`,
-      `Style: ${input.localeStyle}.`,
-      "Return one translation for every supplied id and preserve the id exactly.",
-      "Do not translate or alter tokens shaped like __XLF_PROTECTED_0000__.",
-      "Do not add explanations, quotation marks, numbering, or commentary.",
-      "Use concise wording suitable for Kobo/XLSForm survey questions and response labels.",
-      glossaryLines ? `Apply this glossary consistently:\n${glossaryLines}` : ""
-    ].filter(Boolean).join("\n");
-
-    const schema = {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        translations: {
-          type: "array",
-          items: {
-            type: "object",
-            additionalProperties: false,
-            properties: { id: { type: "string" }, text: { type: "string" } },
-            required: ["id", "text"]
-          }
-        }
-      },
-      required: ["translations"]
-    };
+    const system = buildTranslationInstructions(input);
+    const schema = TRANSLATION_SCHEMA;
 
     const response = await fetchJson<OpenAIResponse>(`${baseUrl}/responses`, {
       method: "POST",
@@ -68,16 +38,12 @@ export class OpenAIProvider implements TranslationProvider {
         store: false,
         input: [
           { role: "system", content: system },
-          { role: "user", content: JSON.stringify({ items: input.items }) }
+          { role: "user", content: buildTranslationPayload(input) }
         ],
         text: { format: { type: "json_schema", name: "xlsform_translations", description: "Translations keyed by the unchanged input id.", strict: true, schema } }
       })
     });
 
-    const outputText = extractOutputText(response);
-    if (!outputText) throw new Error("A OpenAI não devolveu texto na resposta.");
-    const parsed = JSON.parse(outputText) as { translations?: Array<{ id: string; text: string }> };
-    if (!Array.isArray(parsed.translations)) throw new Error("Formato de resposta OpenAI inválido.");
-    return { provider: "openai", model, translations: parsed.translations };
+    return { provider: "openai", model, translations: parseTranslations(extractOutputText(response), "OpenAI") };
   }
 }

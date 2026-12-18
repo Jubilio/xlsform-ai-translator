@@ -51,9 +51,13 @@
           <span id="personal-api-provider-label">Provedor da chave pessoal</span>
           <select id="personal-api-provider">
             <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="compatible">Compatível OpenAI / OpenAI-compatible</option>
             <option value="deepl">DeepL</option>
             <option value="microsoft">Microsoft Translator</option>
             <option value="google">Google Cloud Translation</option>
+            <option value="libretranslate">LibreTranslate</option>
           </select>
         </label>
 
@@ -75,6 +79,10 @@
           <p id="personal-api-deepl-help" data-api-help="deepl" class="hidden"></p>
           <p id="personal-api-microsoft-help" data-api-help="microsoft" class="hidden"></p>
           <p id="personal-api-google-help" data-api-help="google" class="hidden"></p>
+          <p id="personal-api-anthropic-help" data-api-help="anthropic" class="hidden"></p>
+          <p id="personal-api-gemini-help" data-api-help="gemini" class="hidden"></p>
+          <p id="personal-api-compatible-help" data-api-help="compatible" class="hidden"></p>
+          <p id="personal-api-libretranslate-help" data-api-help="libretranslate" class="hidden"></p>
           <a id="personal-api-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Abrir página oficial / Open official page</a>
         </div>
 
@@ -154,9 +162,13 @@
           <option value="auto" data-i18n="providerServer">Configurado no servidor</option>
           <option value="mymemory" data-i18n="freeProvider">MyMemory · grátis sem chave</option>
           <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="compatible" data-i18n="compatibleProvider">Compatível OpenAI (OpenRouter, Mistral, Ollama…)</option>
           <option value="deepl">DeepL</option>
           <option value="microsoft">Microsoft Translator</option>
           <option value="google">Google Cloud Translation</option>
+          <option value="libretranslate">LibreTranslate</option>
           <option value="mock" data-i18n="providerDemo">Demonstração sem API</option>
         </select>
       </label>
