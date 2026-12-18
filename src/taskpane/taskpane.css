@@ -172,3 +172,9 @@ summary { cursor: pointer; color: #10564f; padding: 16px 0; }
 #preview-list.filtered .preview-item:not(.flagged):not(:focus-within) { display: none; }
 
 [hidden] { display: none !important; }
+
+#recovery { display: grid; gap: 8px; margin-top: 16px; }
+#recovery a { color: #10564f; padding: 12px 0; text-align: center; }
+#workflow details[open] { padding-bottom: 12px; }
+#workflow #extra-options { border-top: 0; }
+#workflow #free-hint { margin: 8px 0 16px; }

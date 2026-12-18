@@ -47,14 +47,28 @@ const failures: Record<string, [string, string]> = {
   TIMEOUT: ["Tempo de resposta excedido.", "The request timed out."]
 };
 
-async function parseResponse(response: Response): Promise<TranslationResponse> {
+export class TranslationFailure extends Error {
+  constructor(message: string, readonly payload: ErrorPayload) {
+    super(message);
+  }
+}
+
+async function parseResponse(response: Response, personal = false): Promise<TranslationResponse> {
   const payload = await response.json().catch(() => ({})) as ErrorPayload & Partial<TranslationResponse>;
   if (!response.ok) {
     const description = failures[payload.reason ?? ""]?.[document.documentElement.lang === "en" ? 1 : 0];
-    const message = description ? `${payload.provider ?? "API"} · ${description}` : payload.error;
-    const error = new Error(message || `HTTP ${response.status}`) as Error & { payload?: ErrorPayload };
-    error.payload = payload;
-    throw error;
+    const en = document.documentElement.lang === "en";
+    const label = personal ? (en ? "personal key" : "chave pessoal") : (en ? "server key" : "chave do servidor");
+    const provider = payload.provider === "openai" ? "OpenAI" : payload.provider;
+    let detail = description || payload.error || `HTTP ${response.status}`;
+    if (payload.provider === "openai" && payload.reason === "BILLING") {
+      detail = personal
+        ? (en ? "The API account for this key has a billing or credit issue. Check API billing. ChatGPT subscriptions are separate."
+          : "A conta desta chave tem um problema de facturação ou créditos da API. A subscrição do ChatGPT é separada.")
+        : (en ? "The server has no available API credit. Use MyMemory for free or choose a personal key."
+          : "A facturação ou os créditos da API do servidor impedem a tradução. Pode usar o MyMemory grátis ou uma chave pessoal.");
+    }
+    throw new TranslationFailure(provider ? `${provider} · ${label}. ${detail}` : detail, payload);
   }
   if (!Array.isArray(payload.translations)) {
     throw new Error("O servidor devolveu uma resposta de tradução inválida.");
@@ -73,18 +87,12 @@ export async function translateBatch(request: TranslationRequest): Promise<Trans
     if (!payload?.allowUserKey) throw error;
 
     const credentials = readUserCredentials(payload.provider);
-    if (!credentials) {
-      window.dispatchEvent(new CustomEvent("xlsform-api-key-required", {
-        detail: { provider: payload.provider, message: payload.error }
-      }));
-      throw error;
-    }
-
+    if (!credentials) throw error;
     return await parseResponse(await postTranslation({
       ...request,
       provider: payload.provider || request.provider,
       userCredentials: credentials
-    }));
+    }), true);
   }
 }
 

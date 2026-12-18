@@ -1,10 +1,16 @@
 # Guia rápido — XLSForm AI Translator
 
+## Se a OpenAI indicar um erro de facturação
+
+A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. Introduzir a chave só a disponibiliza na sessão. O painel tenta primeiro a chave do servidor e, em caso de falha do provedor, tenta a chave pessoal correspondente, se existir.
+
+Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
+
 ## Tradução gratuita sem chave
 
 1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, escolha **MyMemory · grátis sem chave**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
-3. Confira os textos pendentes e o custo zero em **Ver estimativa**. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
+2. Em **Configurar**, clique em **Continuar grátis com MyMemory**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
+3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
 4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
 
 O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
@@ -23,7 +29,7 @@ O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5
 1. Abra `examples\sample-xlsform.xlsx`.
 2. No separador **Base/Home**, clique em **Traduzir XLSForm**.
 3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Analisar XLSForm**.
-4. Escolha **Demonstração sem API** no campo do provedor e clique em **Ver estimativa**.
+4. Abra **OpenAI, outros serviços e demonstração**, escolha **Demonstração sem API** e clique em **Continuar com este serviço**.
 5. Confira a contagem de repetições e clique em **Traduzir**.
 6. Reveja as propostas e clique em **Aplicar traduções**. O modo de demonstração pode acrescentar a marca `[DEMO PT]`.
 

@@ -3,41 +3,41 @@ type UiLanguage = "pt" | "en";
 
 const TEXT = {
   pt: {
-    title: "Chaves pessoais de fallback",
-    intro: "As chaves do servidor são sempre usadas primeiro. Esta chave só será utilizada se o provedor do servidor falhar por falta de créditos, limite, chave inválida ou indisponibilidade.",
+    title: "Chave pessoal opcional",
+    intro: "Primeiro usamos a chave do servidor. Se falhar, a sua chave pode ser usada e gerar custos na sua conta. O MyMemory funciona sem chave.",
     provider: "Provedor da chave pessoal",
     key: "Chave de API",
     region: "Região do Azure",
     show: "Mostrar",
     hide: "Ocultar",
     clear: "Limpar chaves desta sessão",
-    saved: "A chave permanece apenas nesta sessão do Excel/navegador. Não é gravada no ficheiro Excel nem guardada no servidor.",
+    saved: "A chave fica nesta sessão. Quando usada, passa pelo servidor para contactar o provedor. Não fica no livro nem é guardada pelo servidor.",
     openai: "OpenAI: crie uma conta na plataforma, active a facturação quando exigida e gere uma secret key em API keys.",
     deepl: "DeepL: crie uma conta API Free ou Pro e copie a Authentication Key na área da conta.",
     microsoft: "Microsoft Translator: crie um recurso Translator no Azure. Copie uma key e a respectiva região.",
     google: "Google Cloud Translation: active a Cloud Translation API no Google Cloud e crie uma API key com restrição para esse serviço.",
-    required: "A chave do servidor falhou. Introduza uma chave pessoal para continuar e tente novamente.",
+    required: "Introduza a chave do serviço seleccionado.",
     configure: "Configurar chave pessoal",
-    ready: "Chave pessoal disponível para esta sessão. Tente a tradução novamente.",
+    ready: "Chave introduzida. Só será verificada se for usada numa tradução.",
     cleared: "As chaves pessoais foram removidas desta sessão."
   },
   en: {
-    title: "Personal fallback API keys",
-    intro: "Server keys are always tried first. Your key is used only if the server provider fails because of exhausted credits, rate limits, an invalid key, or provider unavailability.",
+    title: "Optional personal key",
+    intro: "The server key is tried first. If it fails, your key may be used and charged. MyMemory needs no key.",
     provider: "Personal key provider",
     key: "API key",
     region: "Azure region",
     show: "Show",
     hide: "Hide",
     clear: "Clear keys from this session",
-    saved: "The key remains only in this Excel/browser session. It is not written to the workbook or stored by the server.",
+    saved: "The key stays in this session. When used, it passes through the server to reach the provider. It is not saved in the workbook or on the server.",
     openai: "OpenAI: create a platform account, enable billing when required, and generate a secret key under API keys.",
     deepl: "DeepL: create an API Free or Pro account and copy the Authentication Key from your account area.",
     microsoft: "Microsoft Translator: create a Translator resource in Azure. Copy one key and its matching region.",
     google: "Google Cloud Translation: enable the Cloud Translation API in Google Cloud and create an API key restricted to that service.",
-    required: "The server key failed. Enter a personal key to continue, then retry the translation.",
+    required: "Enter the key for the selected service.",
     configure: "Configure personal key",
-    ready: "A personal key is available for this session. Retry the translation.",
+    ready: "Key entered. It will only be checked if used for a translation.",
     cleared: "Personal keys were removed from this session."
   }
 } as const;
@@ -98,7 +98,13 @@ function loadProviderCredentials(): void {
   const regionRow = el("personal-api-region-row");
   const helpItems = document.querySelectorAll<HTMLElement>("[data-api-help]");
 
-  if (keyInput) keyInput.value = sessionStorage.getItem(storageKey(provider)) || "";
+  if (keyInput) {
+    keyInput.type = "password";
+    keyInput.value = sessionStorage.getItem(storageKey(provider)) || "";
+  }
+  const status = el("personal-api-status");
+  if (status) status.textContent = keyInput?.value ? TEXT[language()].ready : "";
+  setText();
   if (regionInput) regionInput.value = sessionStorage.getItem("xlsform-api-region-microsoft") || "";
   regionRow?.classList.toggle("hidden", provider !== "microsoft");
   helpItems.forEach((item) => item.classList.toggle("hidden", item.dataset.apiHelp !== provider));
@@ -119,6 +125,7 @@ function saveCurrentCredentials(): void {
   }
   const status = el("personal-api-status");
   if (status) status.textContent = key ? TEXT[language()].ready : "";
+  window.dispatchEvent(new CustomEvent("xlsform-key-changed", { detail: { provider } }));
 }
 
 function revealPanel(provider?: SupportedProvider, failed = false): void {
@@ -133,7 +140,7 @@ function revealPanel(provider?: SupportedProvider, failed = false): void {
     settingsPanel?.setAttribute("aria-hidden", "false");
     el("settings-button")?.setAttribute("aria-expanded", "true");
     const status = el("personal-api-status");
-    if (status) status.textContent = TEXT[language()].required;
+    if (status && !el<HTMLInputElement>("personal-api-key")?.value) status.textContent = TEXT[language()].required;
     el<HTMLInputElement>("personal-api-key")?.focus();
   }
 }
@@ -154,8 +161,13 @@ function initialise(): void {
     (["openai", "deepl", "microsoft", "google"] as SupportedProvider[]).forEach((provider) => sessionStorage.removeItem(storageKey(provider)));
     sessionStorage.removeItem("xlsform-api-region-microsoft");
     loadProviderCredentials();
+    window.dispatchEvent(new CustomEvent("xlsform-key-changed"));
     const status = el("personal-api-status");
     if (status) status.textContent = TEXT[language()].cleared;
+  });
+  window.addEventListener("xlsform-translation-start", () => {
+    const status = el("personal-api-status");
+    if (status) status.textContent = "";
   });
   window.addEventListener("xlsform-api-key-required", (event) => {
     const detail = (event as CustomEvent<{ provider?: SupportedProvider }>).detail;

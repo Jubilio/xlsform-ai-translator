@@ -38,7 +38,7 @@
       <button id="personal-api-configure" class="button ghost settings-wide-button" type="button">Configurar chave pessoal</button>
 
       <section id="personal-api-section" class="personal-api-section hidden" aria-live="polite">
-        <h3 id="personal-api-title">Chaves pessoais de fallback</h3>
+        <h3 id="personal-api-title">Chave pessoal opcional</h3>
         <p id="personal-api-intro" class="small muted"></p>
 
         <label>
@@ -74,6 +74,7 @@
 
         <p id="personal-api-privacy" class="small muted"></p>
         <p id="personal-api-status" class="small api-status"></p>
+        <button id="resume-translation" type="button" class="button secondary settings-wide-button" hidden data-i18n="resume"></button>
         <button id="personal-api-clear" class="button ghost settings-wide-button" type="button">Limpar chaves desta sessão</button>
       </section>
     </section>
@@ -115,14 +116,10 @@
       <div id="config" class="hidden">
         <h2 data-i18n="configure"></h2>
         <p id="analysis" class="metrics"></p>
-      <label>
-        <span data-i18n="languageVariant">Variante linguística</span>
-        <select id="locale-style">
-          <option value="Português de Moçambique, terminologia humanitária clara e português europeu" data-i18n="localeMozambique">Português de Moçambique</option>
-          <option value="Português neutro e claro" data-i18n="localeNeutralPortuguese">Português neutro</option>
-          <option value="Tradução profissional neutra" data-i18n="localeProfessional">Neutra/profissional</option>
-        </select>
-      </label>
+        <button class="button primary" id="free-start" data-i18n="startFree"></button>
+        <p class="muted" id="free-hint" data-i18n="freeHint"></p>
+        <details id="provider-options">
+          <summary data-i18n="otherProviders"></summary>
       <label>
         <span data-i18n="provider">Provedor</span>
         <select id="provider">
@@ -135,6 +132,18 @@
           <option value="mock" data-i18n="providerDemo">Demonstração sem API</option>
         </select>
       </label>
+          <button class="button secondary" id="prepare" data-i18n="prepare"></button>
+        </details>
+        <details id="extra-options">
+          <summary data-i18n="extraOptions"></summary>
+      <label>
+        <span data-i18n="languageVariant">Variante linguística</span>
+        <select id="locale-style">
+          <option value="Português de Moçambique, terminologia humanitária clara e português europeu" data-i18n="localeMozambique">Português de Moçambique</option>
+          <option value="Português neutro e claro" data-i18n="localeNeutralPortuguese">Português neutro</option>
+          <option value="Tradução profissional neutra" data-i18n="localeProfessional">Neutra/profissional</option>
+        </select>
+      </label>
       <label class="check"><input id="use-glossary" type="checkbox" checked /> <span data-i18n="useGlossary">Usar glossário humanitário</span></label>
         <label><span data-i18n="custom"></span>
           <textarea id="terms" rows="3" maxlength="8000" placeholder="Household = Agregado familiar"></textarea>
@@ -143,18 +152,19 @@
         <label class="check"><input type="checkbox" id="memory" /><span data-i18n="memory"></span></label>
         <button class="button ghost" id="forget" data-i18n="forget"></button>
         <p id="memory-status" class="muted" role="status"></p>
-        <button class="button primary" id="prepare" data-i18n="prepare"></button>
+        </details>
         <button class="button ghost" id="back-scope" data-i18n="back"></button>
       </div>
       <div id="quote" class="hidden">
         <h2 id="quote-title"></h2>
         <p class="metrics" id="stats"></p>
         <details id="repetitions"><summary data-i18n="duplicates"></summary><ul id="repeat-list"></ul></details>
-        <div id="prices">
+        <p id="key-route" class="muted" hidden data-i18n="keyRoute"></p>
+        <details id="prices"><summary data-i18n="optionalCost"></summary>
           <label><span id="unit"></span><input type="number" min="0" step="any" id="rate" /></label>
           <label id="out-label"><span data-i18n="outRate"></span><input type="number" min="0" step="any" id="out-rate" /></label>
           <p class="muted" id="basis"></p>
-        </div>
+        </details>
         <p id="free-notice" class="notice warning" hidden data-i18n="freeNotice"></p>
         <p id="cost" role="status"></p>
         <button class="button primary" id="send" data-i18n="translate"></button>
@@ -284,6 +294,11 @@
     <section id="results-card" role="status" class="card hidden">
       <h2 data-i18n="resultTitle">Resultado</h2>
       <div id="results-message"></div>
+      <div id="recovery" hidden>
+        <button class="button primary" id="free-retry" data-i18n="startFree"></button>
+        <button class="button secondary" id="change-key" data-i18n="changeKey"></button>
+        <a id="billing" href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer" data-i18n="billing"></a>
+      </div>
     </section>
 
     <footer>

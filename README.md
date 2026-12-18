@@ -1,10 +1,16 @@
 <p align="center">
 
+## Se a OpenAI indicar um erro de facturação
+
+A mensagem identifica a chave usada. Se indicar **chave do servidor**, a falha é da configuração do serviço. Se indicar **chave pessoal**, consulte a [facturação da API](https://platform.openai.com/settings/organization/billing/overview) da organização associada à chave. A subscrição do ChatGPT é separada. Introduzir a chave só a disponibiliza na sessão. O painel tenta primeiro a chave do servidor e, em caso de falha do provedor, tenta a chave pessoal correspondente, se existir.
+
+Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** no resultado. O painel mostra um novo resumo antes de enviar os textos. Esta opção requer um idioma de origem explícito.
+
 ## Tradução gratuita sem chave
 
 1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, escolha **MyMemory · grátis sem chave**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
-3. Confira os textos pendentes e o custo zero em **Ver estimativa**. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
+2. Em **Configurar**, clique em **Continuar grátis com MyMemory**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
+3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
 4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
 
 O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
@@ -306,7 +312,7 @@ O [guia rápido](GUIA_RAPIDO.md#assistente-de-tradução) explica a análise, co
 
 1. Seleccione uma célula ou intervalo com texto.
 2. Escolha os idiomas de origem e destino.
-3. No modo **Selecção**, clique em **Analisar selecção**. Configure o provedor, clique em **Ver estimativa** e depois em **Traduzir**.
+3. No modo **Selecção**, clique em **Analisar selecção**. Configure o provedor, clique em **Continuar com este serviço** e depois em **Traduzir**.
 4. Reveja e edite as propostas.
 5. Clique em **Aplicar traduções**.
 
@@ -346,7 +352,7 @@ O ficheiro de referência é lido localmente no painel do Excel e não é enviad
 2. Escolha, por exemplo, `English` → `Portuguese`.
 3. Mantenha `survey` e `choices` seleccionadas.
 4. Clique em **Analisar estrutura** para verificar quantas células serão processadas.
-5. Clique em **Analisar XLSForm**, escolha o provedor e avance para **Ver estimativa** e **Traduzir**.
+5. Clique em **Analisar XLSForm**, escolha o provedor e avance para **Continuar com este serviço** e **Traduzir**.
 6. Reveja e edite as traduções propostas.
 7. Clique em **Aplicar traduções**.
 

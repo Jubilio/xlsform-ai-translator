@@ -1,6 +1,6 @@
 import "./taskpane.css";
 import { estimate, parseGlossary, prepare, remember, type Memory } from "../services/assistant";
-import { translateBatch } from "../services/api.service";
+import { translateBatch, TranslationFailure } from "../services/api.service";
 import {
   addLanguagesToXLSForm,
   applyTranslationPlan,
@@ -65,7 +65,16 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     memory: "Reutilizar traduções aprovadas nesta sessão",
     forget: "Limpar memória da sessão",
     forgot: "Memória limpa.",
-    prepare: "Ver estimativa",
+    startFree: "Continuar grátis com MyMemory",
+    freeHint: "Sem chave. Reveja o resumo antes de enviar. Não use dados confidenciais.",
+    otherProviders: "OpenAI, outros serviços e demonstração",
+    extraOptions: "Glossário, memória e variante",
+    optionalCost: "Calcular custo (opcional)",
+    changeKey: "Configurar chave pessoal",
+    resume: "Voltar à tradução",
+    keyRoute: "O serviço usa primeiro a chave do servidor. Se falhar, pode usar a chave pessoal desta sessão e gerar custos na sua conta.",
+    billing: "Consultar facturação da API OpenAI",
+    prepare: "Continuar com este serviço",
     back: "Voltar",
     duplicates: "Textos repetidos",
     outRate: "USD por milhão de tokens de saída",
@@ -101,7 +110,7 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     localeNeutralPortuguese: "Português neutro",
     localeProfessional: "Neutra/profissional",
     provider: "Provedor",
-    providerServer: "Configurado no servidor",
+    providerServer: "Usar serviço predefinido do servidor",
     freeProvider: "MyMemory · grátis sem chave",
     freeNotice: "Ao traduzir, envia os textos directamente ao MyMemory pela Internet. Não envie dados pessoais ou confidenciais. Limite anónimo de 5.000 caracteres por dia. A variante regional não é garantida.",
     freeSource: "O MyMemory requer um idioma de origem. Volte à análise e escolha o idioma.",
@@ -218,7 +227,16 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     memory: "Reuse approved translations in this session",
     forget: "Clear session memory",
     forgot: "Memory cleared.",
-    prepare: "See estimate",
+    startFree: "Continue free with MyMemory",
+    freeHint: "No key needed. Review before sending. Do not use confidential data.",
+    otherProviders: "OpenAI, other services and demo",
+    extraOptions: "Glossary, memory and language style",
+    optionalCost: "Estimate cost (optional)",
+    changeKey: "Configure personal key",
+    resume: "Return to translation",
+    keyRoute: "The server key is tried first. If it fails, the personal key for this session may be used and charged.",
+    billing: "Check OpenAI API billing",
+    prepare: "Continue with this service",
     back: "Back",
     duplicates: "Repeated texts",
     outRate: "USD per million output tokens",
@@ -545,7 +563,7 @@ function refreshWorkflow(): void {
 
 function setBusy(isBusy: boolean): void {
   busy = isBusy;
-  document.querySelectorAll<HTMLInputElement>("#workflow textarea, #workflow input, #workflow select, #workflow button, #preview-list textarea, #discard-review button, #clear-preview, #interface-language")
+  document.querySelectorAll<HTMLInputElement>("#recovery button, #workflow textarea, #workflow input, #workflow select, #workflow button, #preview-list textarea, #discard-review button, #clear-preview, #interface-language")
     .forEach(control => { control.disabled = busy; });
   for (const id of [
     "translate-selection",
@@ -668,6 +686,7 @@ function hideProgress(): void {
 }
 
 function showResult(html: string, isError = false): void {
+  element("recovery").hidden = true;
   element("results-card").classList.remove("hidden");
   const message = element("results-message");
   message.className = isError ? "error" : "success";
@@ -715,6 +734,7 @@ function step(number: number): void {
     if (number === index + 1) li.setAttribute("aria-current", "step");
     else li.removeAttribute("aria-current");
   });
+  element("resume-translation").hidden = number !== 3;
   if (number === 1) {
     analysed = null;
     quote = null;
@@ -722,6 +742,10 @@ function step(number: number): void {
     element("discard-review").hidden = true;
   }
   if (number === 2 && analysed) {
+    const automatic = input("source-language").value === "auto";
+    element("free-start").hidden = automatic;
+    element("free-hint").hidden = automatic;
+    if (automatic) element<HTMLDetailsElement>("provider-options").open = true;
     const unique = new Set(analysed.jobs.map(job => job.original)).size;
     element("analysis").textContent = direction + "\n" + t("analysis", {
       cells: analysed.jobs.length, skip: analysed.skipped, unique, dup: analysed.jobs.length - unique
@@ -801,6 +825,7 @@ function showQuote(data: NonNullable<typeof quote>): void {
     list.appendChild(li);
   }
   element("prices").hidden = free;
+  element("key-route").hidden = free;
   element("out-label").hidden = !tokens;
   element("unit").textContent = t(tokens ? "inRate" : "charRate");
   element("basis").textContent = t("basis") + (tokens ? " " + t("tokens", { input: incoming, output: outgoing }) : "");
@@ -815,7 +840,7 @@ function updateCost(): void {
   const cost = provider === "mock" || provider === "mymemory" ? 0 : provider === "openai"
     ? estimate(incoming, outgoing, rate, input("out-rate").value)
     : estimate(characters, 0, rate);
-  element("cost").textContent = cost === null ? t("unknown") : t("cost", {
+  element("cost").textContent = cost === null ? (element<HTMLDetailsElement>("prices").open ? t("unknown") : "") : t("cost", {
     amount: cost.toLocaleString(interfaceLanguage, { style: "currency", currency: "USD", maximumFractionDigits: 8 })
   });
 }
@@ -997,6 +1022,12 @@ async function applyCurrentPlan(): Promise<void> {
 function showError(error: unknown): void {
   hideProgress();
   showResult(`<strong>${t("error")}:</strong> ${escapeHtml(errorMessage(error))}`, true);
+  if (stage === 3 && quote && error instanceof TranslationFailure && error.payload.provider && quote.provider !== "mock") {
+    element("free-retry").hidden = quote.source.code === "auto" || quote.characters > 5000;
+    element("billing").hidden = quote.provider !== "openai" || error.payload.reason !== "BILLING";
+    element("recovery").hidden = false;
+    element("results-card").scrollIntoView({ block: "nearest" });
+  }
 }
 
 async function readPlan(): Promise<TranslationPlan> {
@@ -1227,13 +1258,38 @@ Office.onReady((info) => {
     memory.clear();
     element("memory-status").textContent = t("forgot");
   });
-  element("prepare").addEventListener("click", () => runStage(async () => {
+  const previewService = (free = false) => runStage(async () => {
+    if (free) {
+      toggleSettings(false);
+      input("provider").value = "mymemory";
+    }
     if (!analysed) return;
     quote = await makeQuote(analysed);
     element("memory-status").textContent = "";
     step(3);
-  }));
+  });
+  element("prepare").addEventListener("click", () => previewService());
+  for (const id of ["free-start", "free-retry"]) {
+    element(id).addEventListener("click", () => previewService(true));
+  }
+  element("resume-translation").addEventListener("click", () => {
+    toggleSettings(false);
+    element("send").scrollIntoView({ block: "center" });
+    element("send").focus();
+  });
+  element("change-key").addEventListener("click", () => {
+    toggleSettings(true);
+    window.dispatchEvent(new CustomEvent("xlsform-api-key-required", { detail: { provider: quote?.provider } }));
+    element("personal-api-section").scrollIntoView({ block: "start" });
+  });
+  window.addEventListener("xlsform-key-changed", event => {
+    const provider = (event as CustomEvent).detail?.provider;
+    if (stage === 3 && (!provider || provider === quote?.provider)) clearResult();
+  });
+  element("prices").addEventListener("toggle", updateCost);
   element("send").addEventListener("click", () => runStage(async () => {
+    toggleSettings(false);
+    window.dispatchEvent(new Event("xlsform-translation-start"));
     if (analysed && quote) await translatePlan(analysed, quote);
   }));
   element("back-config").addEventListener("click", () => { clearResult(); step(2); });
