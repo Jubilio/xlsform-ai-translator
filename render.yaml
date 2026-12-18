@@ -19,6 +19,12 @@ services:
         value: 40
       - key: MAX_TEXT_LENGTH
         value: 5000
+      - key: SERVER_ACCESS_CODE
+        sync: false
+      - key: SERVER_DAILY_CHAR_LIMIT
+        value: 1000000
+      - key: SERVER_DAILY_CHAR_LIMIT_PER_IP
+        value: 300000
       - key: DEEPL_API_KEY
         sync: false
       - key: DEEPL_API_URL

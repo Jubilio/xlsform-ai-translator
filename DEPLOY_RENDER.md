@@ -69,6 +69,18 @@ Active previamente a Cloud Translation API e utilize uma API key restrita a esse
 
 Nunca coloque chaves no GitHub, no `manifest.xml` ou no frontend.
 
+### Proteger as chaves do servidor
+
+Qualquer pessoa que conheça o URL do serviço pode chamar `/api/translate`. Quando houver uma chave paga no servidor, defina também:
+
+```text
+SERVER_ACCESS_CODE=um-codigo-longo-partilhado-com-a-equipa
+SERVER_DAILY_CHAR_LIMIT=1000000
+SERVER_DAILY_CHAR_LIMIT_PER_IP=300000
+```
+
+Os utilizadores introduzem o código em **Configurações → Código de acesso do servidor**. Sem o código, o servidor recusa usar as suas próprias chaves; quem tiver uma chave pessoal continua a poder traduzir com ela. Os limites diários (0 desactiva) contam os caracteres enviados com as chaves do servidor e reiniciam à meia-noite UTC ou quando o serviço reinicia. Pedidos vindos de outra origem no browser são recusados; acrescente origens extra em `ALLOWED_ORIGINS` se necessário.
+
 ## 4. Testar o deploy
 
 O Render fornecerá um endereço semelhante a:

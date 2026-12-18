@@ -86,3 +86,12 @@ it("fails closed on missing credentials or unexpected server credentials", async
   expect(fetch).not.toHaveBeenCalled();
   await expect(translateBatch(direct)).rejects.toThrow();
 });
+
+it("sends the server access code from this session when one is set", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ provider: "openai", translations: [{ id: "A1", text: "Água" }] }));
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("document", { documentElement: { lang: "pt" } });
+  vi.stubGlobal("window", { sessionStorage: { getItem: (name: string) => name === "xlsform-access-code" ? "team-code" : null } });
+  await translateBatch(request);
+  expect(fetch.mock.calls[0]?.[1].headers["X-Access-Code"]).toBe("team-code");
+});

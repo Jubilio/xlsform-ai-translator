@@ -35,6 +35,12 @@
       </label>
       <p class="small muted" data-i18n="languageSaved">A preferência é guardada neste dispositivo.</p>
 
+      <label>
+        <span id="access-code-label">Código de acesso do servidor</span>
+        <input id="access-code" type="password" autocomplete="off" spellcheck="false" />
+      </label>
+      <p id="access-code-help" class="small muted"></p>
+
       <button id="personal-api-configure" class="button ghost settings-wide-button" type="button">Configurar chave pessoal</button>
 
       <section id="personal-api-section" class="personal-api-section hidden" aria-live="polite">
@@ -107,6 +113,7 @@
         <label><input id="sheet-choices" type="checkbox" checked /> choices</label>
         <label><input id="sheet-settings" type="checkbox" /> settings</label>
       </div>
+      <p class="small muted" data-i18n="formTitleHint">O form_title só é traduzido com “Substituir traduções existentes”, porque substitui o título original.</p>
       </div>
       <label class="check"><input id="overwrite-existing" type="checkbox" /> <span data-i18n="overwriteExisting">Substituir traduções existentes</span></label>
       <p id="input-error" class="error" role="alert"></p>

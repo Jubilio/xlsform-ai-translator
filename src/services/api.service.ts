@@ -23,11 +23,20 @@ function readUserCredentials(provider: ProviderName | undefined): UserCredential
   }
 }
 
+function readAccessCode(): string {
+  try {
+    return window.sessionStorage.getItem("xlsform-access-code")?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 async function postTranslation(request: TranslationRequest): Promise<Response> {
+  const accessCode = readAccessCode();
   return fetch("/api/translate", {
     method: "POST",
     redirect: "error",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(accessCode ? { "X-Access-Code": accessCode } : {}) },
     body: JSON.stringify(request)
   }).catch(() => {
     const en = document.documentElement.lang === "en";
@@ -48,7 +57,9 @@ const failures: Record<string, [string, string]> = {
   ACCESS_DENIED: ["Acesso negado. Verifique a activação do serviço e as permissões da chave.", "Access denied. Check service activation and key permissions."],
   NOT_CONFIGURED: ["Configuração incompleta. Verifique a chave e, para Azure, a região.", "Incomplete configuration. Check the key and, for Azure, the region."],
   RATE_LIMIT: ["Limite de pedidos atingido. Tente mais tarde.", "Rate limit reached. Try again later."],
-  TIMEOUT: ["Tempo de resposta excedido.", "The request timed out."]
+  TIMEOUT: ["Tempo de resposta excedido.", "The request timed out."],
+  ACCESS_CODE: ["Código de acesso do servidor em falta ou errado. Introduza-o nas Configurações ou use a sua chave pessoal.", "Server access code missing or wrong. Enter it in Settings or use your personal key."],
+  ORIGIN: ["Pedido recusado: origem não autorizada.", "Request refused: origin not allowed."]
 };
 
 export class TranslationFailure extends Error {

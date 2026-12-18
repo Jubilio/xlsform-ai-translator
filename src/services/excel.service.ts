@@ -323,7 +323,8 @@ export async function collectXLSFormPlan(options: XLSFormOptions): Promise<Trans
         if (formTitleColumnIndex >= 0 && usedRange.rowCount > 1) {
           const original = usedRange.values[1]?.[formTitleColumnIndex];
           const formula = usedRange.formulas[1]?.[formTitleColumnIndex];
-          if (isTranslatableValue(original) && !isFormula(formula)) {
+          // XLSForm has a single form_title, so translating it replaces the original title.
+          if (options.overwriteExisting && isTranslatableValue(original) && !isFormula(formula)) {
             columns.push({
               sheetName,
               sourceColumnIndex: formTitleColumnIndex,

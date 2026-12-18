@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Protecção das chaves do servidor: pedidos de outras origens são recusados, `SERVER_ACCESS_CODE` opcional e limites diários de caracteres (`SERVER_DAILY_CHAR_LIMIT`, `SERVER_DAILY_CHAR_LIMIT_PER_IP`). O código de acesso é introduzido nas Configurações do painel.
+- Uma falha num lote já não perde o trabalho feito: os lotes concluídos ficam guardados, falhas temporárias (rede, 5xx, limite, tempo) são repetidas até 2 vezes e **Traduzir** continua só com os restantes.
+- O glossário (humanitário e personalizado) passa a ser aplicado com Google, DeepL, Microsoft e MyMemory: os termos são fixados como tokens e repostos com a tradução aprovada. A OpenAI continua a recebê-lo no prompt.
+- `settings.form_title` só é traduzido com **Substituir traduções existentes**, porque substitui o título original.
+- Removida a dependência `deepl-node`, que não era usada, e actualizadas dependências com vulnerabilidades conhecidas.
+
 - Google Cloud Translation — Basic v2 como novo provedor do backend e das chaves pessoais de fallback.
 - Detecção automática do idioma de origem para **Traduzir selecção**, suportada por todos os provedores reais.
 - Lotes limitados simultaneamente a 30 células e aproximadamente 4.500 caracteres para reduzir erros de tamanho e latência.

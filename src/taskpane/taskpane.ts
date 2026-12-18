@@ -24,6 +24,8 @@ import type {
   LanguageOption,
   ProviderName,
   TranslationPlan,
+  TranslationRequest,
+  TranslationResponse,
   ValidationCheck,
   XLSFormValidationIssue
 } from "../types";
@@ -136,6 +138,7 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     xlsformOptions: "Opções XLSForm",
     useGlossary: "Usar glossário humanitário",
     overwriteExisting: "Substituir traduções existentes",
+    formTitleHint: "O form_title só é traduzido com “Substituir traduções existentes”, porque substitui o título original.",
     translateSelection: "Analisar selecção",
     translateXlsform: "Analisar XLSForm",
     analyseStructure: "Analisar estrutura",
@@ -197,6 +200,8 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     noEligibleCells: "Não foram encontradas células elegíveis para tradução.",
     translating: "A traduzir…",
     providerMissingTranslation: "O provedor não devolveu esta tradução.",
+    partialSaved: "{done} de {total} textos já traduzidos ficam guardados. Carregue em Traduzir para continuar só com os restantes.",
+    retrying: "A tentar de novo ({attempt}/{max})…",
     couldNotRestore: "Não foi possível repor: {items}",
     translationComplete: "Tradução concluída.",
     previewSummary: "{translations} traduções; {skipped} células ignoradas; {warnings} com aviso.",
@@ -314,6 +319,7 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     xlsformOptions: "XLSForm options",
     useGlossary: "Use humanitarian glossary",
     overwriteExisting: "Replace existing translations",
+    formTitleHint: "form_title is only translated with “Replace existing translations”, because it replaces the original title.",
     translateSelection: "Analyse selection",
     translateXlsform: "Analyse XLSForm",
     analyseStructure: "Analyse structure",
@@ -375,6 +381,8 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     noEligibleCells: "No eligible cells were found for translation.",
     translating: "Translating…",
     providerMissingTranslation: "The provider did not return this translation.",
+    partialSaved: "{done} of {total} texts already translated are kept. Press Translate to continue with the rest only.",
+    retrying: "Retrying ({attempt}/{max})…",
     couldNotRestore: "Could not restore: {items}",
     translationComplete: "Translation completed.",
     previewSummary: "{translations} translations; {skipped} cells skipped; {warnings} with warnings.",
@@ -825,7 +833,9 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false, personalO
   const context = JSON.stringify([direction, provider, personalOnly, localeStyle, builtIn, custom]);
   const enabled = input("memory").checked;
   const free = provider === "mymemory";
-  const prepared = prepare(plan.jobs, free ? { ...builtIn, ...custom } : custom, enabled ? memory.get(context) : undefined);
+  // OpenAI receives the glossary in its prompt; other providers ignore it, so terms are locked as tokens.
+  const terms = provider === "openai" ? {} : { ...builtIn, ...custom };
+  const prepared = prepare(plan.jobs, free ? { ...builtIn, ...custom } : custom, enabled ? memory.get(context) : undefined, terms);
   if (free && prepared.requests.length && source.code === "auto") throw new Error(t("freeSource"));
   if (free && prepared.characters > 5000) throw new Error(t("freeLimit"));
   const batches = createTranslationBatches(prepared.requests, free ? 3 : BATCH_SIZE, BATCH_CHARACTER_LIMIT);
@@ -834,7 +844,8 @@ async function makeQuote(plan: TranslationPlan, freeRequested = false, personalO
   }).length, 0);
   const incoming = Math.ceil(payloadLength / 4) + batches.length * 200;
   const outgoing = Math.ceil(prepared.characters / 4) + prepared.requests.length * 16;
-  return { ...prepared, personalOnly, provider, source, target, glossary, localeStyle, context, enabled, batches, incoming, outgoing };
+  const completed = new Set<number>();
+  return { ...prepared, personalOnly, provider, source, target, glossary, localeStyle, context, enabled, batches, completed, incoming, outgoing };
 }
 
 function showQuote(data: NonNullable<typeof quote>): void {
@@ -888,26 +899,52 @@ async function runStage(action: () => Promise<void>): Promise<void> {
   finally { setBusy(false); }
 }
 
-async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quote>): Promise<void> {
-  const { provider, source, target, glossary, localeStyle, batches, requests } = data;
-  currentProvider = "local";
-  const { tokenMaps } = data;
-  let translatedCount = 0;
+const RETRYABLE = new Set(["NETWORK", "UPSTREAM", "RATE_LIMIT", "TIMEOUT"]);
+const RETRY_DELAYS_MS = [2000, 6000];
 
-  for (const batch of batches) {
+async function translateWithRetry(request: TranslationRequest): Promise<TranslationResponse> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await translateBatch(request);
+    } catch (error) {
+      const reason = error instanceof TranslationFailure ? error.payload.reason ?? "" : "";
+      if (attempt >= RETRY_DELAYS_MS.length || !RETRYABLE.has(reason)) throw error;
+      element("progress-text").textContent = t("retrying", { attempt: attempt + 1, max: RETRY_DELAYS_MS.length });
+      await new Promise(resolve => window.setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
+async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quote>): Promise<void> {
+  const { provider, source, target, glossary, localeStyle, batches, requests, completed } = data;
+  const { tokenMaps } = data;
+  // Batches finished in an earlier attempt of this quote are kept, so a retry only sends the rest.
+  let translatedCount = batches.reduce((sum, batch, index) => sum + (completed.has(index) ? batch.length : 0), 0);
+  if (!completed.size) currentProvider = "local";
+
+  for (const [index, batch] of batches.entries()) {
+    if (completed.has(index)) continue;
     showProgress(t("translating"), translatedCount, requests.length);
     if (provider === "mymemory") element("progress-card").scrollIntoView({ block: "nearest" });
-    const response = await translateBatch({
-      provider,
-      ...(data.personalOnly ? { personalOnly: true, userCredentials: { apiKey: input("direct-key").value.trim() } } : {}),
-      sourceLanguage: source.name,
-      sourceCode: source.code,
-      targetLanguage: target.name,
-      targetCode: target.code,
-      localeStyle,
-      glossary,
-      items: batch.map((job) => ({ id: job.id, text: job.protectedText || job.original }))
-    });
+    let response: TranslationResponse;
+    try {
+      response = await translateWithRetry({
+        provider,
+        ...(data.personalOnly ? { personalOnly: true, userCredentials: { apiKey: input("direct-key").value.trim() } } : {}),
+        sourceLanguage: source.name,
+        sourceCode: source.code,
+        targetLanguage: target.name,
+        targetCode: target.code,
+        localeStyle,
+        glossary,
+        items: batch.map((job) => ({ id: job.id, text: job.protectedText || job.original }))
+      });
+    } catch (error) {
+      if (translatedCount > 0 && error instanceof Error) {
+        error.message += " " + t("partialSaved", { done: translatedCount, total: requests.length });
+      }
+      throw error;
+    }
     currentProvider = response.model ? `${response.provider}/${response.model}` : response.provider;
 
     const byId = new Map(response.translations.map((item) => [item.id, item.text]));
@@ -926,6 +963,7 @@ async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quo
         job.warnings.push(t("couldNotRestore", { items: restored.missing.join(", ") }));
       }
     }
+    completed.add(index);
   }
 
   for (const [text, group] of data.groups) {
