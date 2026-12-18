@@ -80,7 +80,7 @@ O suplemento permite começar um XLSForm do zero, acrescentar idiomas a um formu
 - Pré-visualização editável antes de aplicar qualquer alteração.
 - Glossário humanitário Inglês–Português incorporado.
 - Registo oculto de alterações na folha `_translation_log`.
-- Backend seguro compatível com OpenAI, DeepL, Microsoft Translator e Google Cloud Translation.
+- Backend seguro compatível com OpenAI, Anthropic Claude, Google Gemini, serviços compatíveis com OpenAI (OpenRouter, Mistral, Ollama…), DeepL, Microsoft Translator, Google Cloud Translation e LibreTranslate.
 - Modo `mock` para testar o fluxo sem chave de API.
 - Testes automáticos e XLSForm de exemplo.
 
@@ -264,6 +264,54 @@ GOOGLE_TRANSLATE_API_URL=https://translation.googleapis.com/language/translate/v
 ```
 
 Active a **Cloud Translation API** no projecto Google Cloud e restrinja a API key a esse serviço. A chave é enviada pelo backend através do cabeçalho `X-Goog-Api-Key`, não é incorporada no ficheiro Excel nem exposta na URL.
+
+### Anthropic Claude
+
+```env
+TRANSLATION_PROVIDER=anthropic
+ANTHROPIC_API_KEY=coloque_a_chave_aqui
+# Opcional. Por omissão: claude-opus-5-5. Para reduzir custos: claude-haiku-5-5.
+ANTHROPIC_MODEL=claude-opus-5-5
+# Opcional: low (padrão), medium, high.
+ANTHROPIC_EFFORT=low
+```
+
+Crie a chave na Claude Console. Com modelos Opus, Sonnet ou Fable, o backend pede à Anthropic que repita o pedido noutro modelo se o primeiro recusar.
+
+### Google Gemini
+
+```env
+TRANSLATION_PROVIDER=gemini
+GEMINI_API_KEY=coloque_a_chave_aqui
+# Opcional. Por omissão: gemini-flash-latest, que acompanha o modelo Flash actual.
+GEMINI_MODEL=gemini-flash-latest
+```
+
+Crie a chave no Google AI Studio. Fixe `GEMINI_MODEL` numa versão concreta se precisar de resultados estáveis entre traduções.
+
+### Serviço compatível com OpenAI (OpenRouter, Mistral, Groq, Ollama…)
+
+```env
+TRANSLATION_PROVIDER=compatible
+COMPATIBLE_BASE_URL=https://openrouter.ai/api/v1
+COMPATIBLE_MODEL=nome-do-modelo-no-servico
+COMPATIBLE_API_KEY=coloque_a_chave_aqui
+# Nome mostrado nas mensagens de erro.
+COMPATIBLE_LABEL=OpenRouter
+```
+
+Qualquer serviço com o endpoint `/chat/completions` funciona. Para um Ollama local use `COMPATIBLE_BASE_URL=http://localhost:11434/v1` e deixe a chave vazia. O endereço e o modelo ficam só no servidor: uma chave pessoal nunca pode desviar o pedido para outro endereço.
+
+### LibreTranslate (gratuito e auto-alojável)
+
+```env
+TRANSLATION_PROVIDER=libretranslate
+LIBRETRANSLATE_URL=https://libretranslate.example.org
+# Opcional: só é preciso se o servidor exigir chave (por exemplo libretranslate.com).
+LIBRETRANSLATE_API_KEY=
+```
+
+Uma organização pode alojar o seu próprio LibreTranslate (`docker run -p 5000:5000 libretranslate/libretranslate`) para que os textos do formulário não saiam da sua infra-estrutura. O glossário personalizado continua a ser aplicado localmente antes do envio.
 
 Depois de alterar `.env`, reinicie `npm run dev`.
 
@@ -476,7 +524,7 @@ Sim, mas apenas quando a opção **Substituir traduções existentes** estiver a
 
 ### Funciona sem Internet?
 
-O fluxo pode ser testado localmente no modo `mock`. Uma tradução real através de OpenAI, DeepL, Microsoft Translator ou Google Cloud Translation requer ligação à Internet e credenciais válidas.
+O fluxo pode ser testado localmente no modo `mock`. Uma tradução real através de qualquer provedor que não seja `mock` requer ligação à Internet e credenciais válidas.
 
 ### As chaves de API ficam no Excel?
 

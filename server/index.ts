@@ -5,7 +5,7 @@ import path from "node:path";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
-import { configuredProviders, resolveProvider, selectedProviderName } from "./providers/index.js";
+import { configuredProviders, isProviderName, providerCatalog, PROVIDERS, resolveProvider, selectedProviderName } from "./providers/index.js";
 import type { ProviderInput } from "./types.js";
 
 const app = express();
@@ -26,7 +26,7 @@ app.get("/api/health", (_request, response) => {
 });
 
 app.get("/api/providers", (_request, response) => {
-  response.json({ defaultProvider: process.env.TRANSLATION_PROVIDER || "mock", configured: configuredProviders() });
+  response.json({ defaultProvider: process.env.TRANSLATION_PROVIDER || "mock", configured: configuredProviders(), providers: providerCatalog() });
 });
 
 function cleanCredentials(value: unknown): UserCredentials {
@@ -109,7 +109,7 @@ app.post("/api/translate", async (request, response) => {
       upstreamStatus: error instanceof ProviderHttpError ? error.status : undefined,
       code: usingUserCredentials ? "USER_CREDENTIALS_FAILED" : "SERVER_PROVIDER_FAILED",
       provider: selectedProvider,
-      allowUserKey: !usingUserCredentials && selectedProvider !== "mock"
+      allowUserKey: !usingUserCredentials && isProviderName(selectedProvider) && PROVIDERS[selectedProvider].acceptsUserKey
     });
   }
 });
