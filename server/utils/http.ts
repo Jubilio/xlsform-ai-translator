@@ -17,9 +17,11 @@ export async function fetchJson<T>(url: string, init: RequestInit, timeoutMs = 6
       payload = { raw: text };
     }
     if (!response.ok) {
-      const errorPayload = payload as { error?: { message?: string; code?: unknown; type?: unknown }; message?: string };
-      const code = errorPayload.error?.code ?? errorPayload.error?.type;
-      throw new ProviderHttpError(response.status, typeof code === "string" ? code : "",
+      const errorPayload = payload as { error?: { message?: string; code?: unknown; type?: unknown; status?: unknown }; message?: string };
+      // Google APIs put a number in error.code and the symbolic name in error.status.
+      const code = [errorPayload.error?.code, errorPayload.error?.type, errorPayload.error?.status]
+        .find((value): value is string => typeof value === "string") ?? "";
+      throw new ProviderHttpError(response.status, code,
         errorPayload.error?.message || errorPayload.message || `Erro HTTP ${response.status}`
       );
     }

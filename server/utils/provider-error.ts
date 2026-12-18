@@ -6,6 +6,8 @@ export function providerFailure(error: unknown): string {
   const status = error instanceof ProviderHttpError ? error.status : 0;
   const code = error instanceof ProviderHttpError ? error.code : "";
   if (/verification|must be verified/i.test(message)) return "VERIFICATION";
+  // Gemini's 429 says "check your plan and billing details" even for per-minute limits.
+  if (code === "RESOURCE_EXHAUSTED") return /per ?day/i.test(message) ? "QUOTA" : "RATE_LIMIT";
   if (/billing|balance|insufficient_quota|credit balance|funds/i.test(message + " " + code)) return "BILLING";
   if (status === 401 || /invalid_api_key|incorrect api key/i.test(message + " " + code)) return "AUTH";
   if (/model_not_found|does not exist|no access to model/i.test(message + " " + code)) return "MODEL_UNAVAILABLE";
