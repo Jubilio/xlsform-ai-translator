@@ -13,21 +13,19 @@
 
 1. Abra `examples\sample-xlsform.xlsx`.
 2. No separador **Base/Home**, clique em **Traduzir XLSForm**.
-3. Escolha `English` como origem e `Portuguese` como destino.
-4. Clique em **Analisar estrutura**.
-5. Clique em **Traduzir XLSForm**.
-6. Reveja as traduções e clique em **Aplicar traduções**.
+3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Analisar XLSForm**.
+4. Escolha **Demonstração sem API** no campo do provedor e clique em **Ver estimativa**.
+5. Confira a contagem de repetições e clique em **Traduzir**.
+6. Reveja as propostas e clique em **Aplicar traduções**. O modo de demonstração pode acrescentar a marca `[DEMO PT]`.
 
-No modo de demonstração, frases reconhecidas são traduzidas e as restantes ficam marcadas com `[DEMO PT]`.
+## Assistente de tradução
 
-## Utilização diária
+1. **Analisar**. Escolha **XLSForm** para traduzir as folhas marcadas ou **Selecção** para escrever à direita do intervalo seleccionado. A detecção automática só está disponível em **Selecção**. Mantenha a selecção até aplicar.
+2. **Configurar**. Escolha o provedor e, para português, a variante. No glossário, escreva um par por linha, por exemplo `Household = Agregado familiar`. Cada texto completo que coincida exactamente tem prioridade sobre a memória. A OpenAI recebe também os termos como orientação quando há pedidos. Os pares ficam no painel por direcção linguística até ao recarregamento.
+3. **Traduzir**. Consulte as repetições. Cada texto distinto pendente segue uma vez por execução. Introduza a tarifa em USD por milhão de caracteres ou, para OpenAI, as tarifas por milhão de tokens de entrada e de saída. A estimativa usa quatro caracteres por token, uma margem por pedido e uma saída de extensão semelhante. Sem tarifa, o custo fica desconhecido. A demonstração e as operações inteiramente locais custam zero em chamadas de tradução. Repetir um pedido após falha pode gerar novos custos.
+4. **Rever e aplicar**. Use o filtro para ver os avisos. Corrija traduções vazias ou elementos protegidos alterados. As ocorrências repetidas podem ser editadas separadamente. Ao aplicar, o painel volta a ler as origens. Se mudaram, analise novamente.
 
-1. Inicie o projecto com `RUN_WINDOWS.bat`.
-2. Abra o seu XLSForm no Excel.
-3. Abra o painel do Add-in.
-4. Traduza uma selecção ou as folhas `survey` e `choices`.
-5. Reveja sempre os avisos antes de aplicar.
-6. Guarde uma cópia do XLSForm antes de publicar no KoboToolbox.
+A memória é opcional e dura até limpar ou recarregar o painel. Só guarda traduções aplicadas sem avisos e sem versões contraditórias para o mesmo texto. A reutilização exige os mesmos idiomas, provedor, variante e glossários. A limpeza da memória não remove o glossário nem a folha de registo `_translation_log`.
 
 ## Encerrar
 

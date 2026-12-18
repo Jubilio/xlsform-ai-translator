@@ -82,12 +82,39 @@
       Abra este painel dentro do Microsoft Excel.
     </div>
 
-    <section class="card">
+    <ol class="steps" id="steps">
+      <li data-i18n="analyse"></li><li data-i18n="configure"></li>
+      <li data-i18n="translate"></li><li data-i18n="review"></li>
+    </ol>
+    <section id="workflow" class="card">
+      <div id="scope">
+      <div class="modes">
+        <button type="button" id="form-mode" aria-pressed="true">XLSForm</button>
+        <button type="button" id="selection-mode" aria-pressed="false" data-i18n="selectionMode"></button>
+      </div>
+      <p id="mode-description" class="muted"></p>
       <h2 data-i18n="languagesTitle">Idiomas</h2>
-      <div class="grid two-columns">
+      <div class="route">
         <label><span data-i18n="source">Origem</span><select id="source-language"></select></label>
+        <button type="button" id="swap">⇄</button>
         <label><span data-i18n="target">Destino</span><select id="target-language"></select></label>
       </div>
+      <div id="sheets">
+      <h2 data-i18n="xlsformOptions">Opções XLSForm</h2>
+      <div class="checkbox-row">
+        <label><input id="sheet-survey" type="checkbox" checked /> survey</label>
+        <label><input id="sheet-choices" type="checkbox" checked /> choices</label>
+        <label><input id="sheet-settings" type="checkbox" /> settings</label>
+      </div>
+      </div>
+      <label class="check"><input id="overwrite-existing" type="checkbox" /> <span data-i18n="overwriteExisting">Substituir traduções existentes</span></label>
+      <p id="input-error" class="error" role="alert"></p>
+      <button id="translate-selection" class="button primary hidden" data-i18n="translateSelection">Traduzir selecção</button>
+      <button id="translate-xlsform" class="button primary" data-i18n="translateXlsform">Traduzir XLSForm</button>
+      </div>
+      <div id="config" class="hidden">
+        <h2 data-i18n="configure"></h2>
+        <p id="analysis" class="metrics"></p>
       <label>
         <span data-i18n="languageVariant">Variante linguística</span>
         <select id="locale-style">
@@ -107,27 +134,37 @@
           <option value="mock" data-i18n="providerDemo">Demonstração sem API</option>
         </select>
       </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="xlsformOptions">Opções XLSForm</h2>
-      <div class="checkbox-row">
-        <label><input id="sheet-survey" type="checkbox" checked /> survey</label>
-        <label><input id="sheet-choices" type="checkbox" checked /> choices</label>
-        <label><input id="sheet-settings" type="checkbox" /> settings</label>
-      </div>
       <label class="check"><input id="use-glossary" type="checkbox" checked /> <span data-i18n="useGlossary">Usar glossário humanitário</span></label>
-      <label class="check"><input id="overwrite-existing" type="checkbox" /> <span data-i18n="overwriteExisting">Substituir traduções existentes</span></label>
-      <label class="check"><input id="preview-before-apply" type="checkbox" checked /> <span data-i18n="previewBeforeApply">Rever antes de aplicar</span></label>
+        <label><span data-i18n="custom"></span>
+          <textarea id="terms" rows="3" maxlength="8000" placeholder="Household = Agregado familiar"></textarea>
+        </label>
+        <p class="muted" data-i18n="termHelp"></p>
+        <label class="check"><input type="checkbox" id="memory" /><span data-i18n="memory"></span></label>
+        <button class="button ghost" id="forget" data-i18n="forget"></button>
+        <p id="memory-status" class="muted" role="status"></p>
+        <button class="button primary" id="prepare" data-i18n="prepare"></button>
+        <button class="button ghost" id="back-scope" data-i18n="back"></button>
+      </div>
+      <div id="quote" class="hidden">
+        <h2 id="quote-title"></h2>
+        <p class="metrics" id="stats"></p>
+        <details id="repetitions"><summary data-i18n="duplicates"></summary><ul id="repeat-list"></ul></details>
+        <div id="prices">
+          <label><span id="unit"></span><input type="number" min="0" step="any" id="rate" /></label>
+          <label id="out-label"><span data-i18n="outRate"></span><input type="number" min="0" step="any" id="out-rate" /></label>
+          <p class="muted" id="basis"></p>
+        </div>
+        <p id="cost" role="status"></p>
+        <button class="button primary" id="send" data-i18n="translate"></button>
+        <button class="button ghost" id="back-config" data-i18n="back"></button>
+      </div>
     </section>
-
-    <section class="card actions-card">
-      <button id="translate-selection" class="button secondary" data-i18n="translateSelection">Traduzir selecção</button>
-      <button id="translate-xlsform" class="button primary" data-i18n="translateXlsform">Traduzir XLSForm</button>
+    <details class="card tools" id="tools">
+      <summary data-i18n="tools"></summary>
       <button id="validate-xlsform" class="button ghost" data-i18n="analyseStructure">Analisar estrutura</button>
       <button id="toggle-template-builder" class="button ghost" data-i18n="templateBuilder">Criar modelo XLSForm</button>
       <button id="toggle-reference-validator" class="button ghost" data-i18n="referenceValidator">Comparar com referência</button>
-    </section>
+    </details>
 
     <section id="reference-validator" class="card reference-validator hidden" aria-hidden="true">
       <div class="section-heading">
@@ -230,11 +267,19 @@
         <div><h2 data-i18n="previewTitle">Pré-visualização</h2><p id="preview-summary" class="muted"></p></div>
         <button id="clear-preview" class="icon-button" type="button" title="Fechar" aria-label="Fechar">×</button>
       </div>
+      <div id="discard-review" class="notice warning" hidden>
+        <p data-i18n="discard"></p>
+        <button id="keep-review" class="button secondary" data-i18n="keep"></button>
+        <button id="confirm-discard" class="button ghost" data-i18n="confirmDiscard"></button>
+      </div>
+      <div class="metrics" id="quality" role="status"></div>
+      <label class="check"><input type="checkbox" id="issues-only" /><span data-i18n="issuesOnly"></span></label>
+      <p id="review-error" class="error" role="status"></p>
       <div id="preview-list" class="preview-list"></div>
       <div class="sticky-actions"><button id="apply-translations" class="button primary" data-i18n="applyTranslations">Aplicar traduções</button></div>
     </section>
 
-    <section id="results-card" class="card hidden">
+    <section id="results-card" role="status" class="card hidden">
       <h2 data-i18n="resultTitle">Resultado</h2>
       <div id="results-message"></div>
     </section>

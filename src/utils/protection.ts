@@ -35,7 +35,7 @@ export function restoreText(input: string, tokens: Record<string, string>): { te
   let text = input;
   const missing: string[] = [];
 
-  for (const [token, original] of Object.entries(tokens)) {
+  for (const [token, original] of Object.entries(tokens).reverse()) {
     if (!text.includes(token)) {
       missing.push(original);
       continue;

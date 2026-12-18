@@ -1,4 +1,5 @@
 import "./taskpane.css";
+import { estimate, parseGlossary, prepare, remember, type Memory } from "../services/assistant";
 import { translateBatch } from "../services/api.service";
 import {
   addLanguagesToXLSForm,
@@ -7,7 +8,7 @@ import {
   collectXLSFormPlan,
   createXLSFormTemplate
 } from "../services/excel.service";
-import { validateTranslation } from "../services/validation.service";
+import { validateTranslation, unsafeTranslation } from "../services/validation.service";
 import { readReferenceXLSForm } from "../services/reference-file.service";
 import { validateXLSFormAgainstReference } from "../services/xlsform-validation.service";
 import {
@@ -16,7 +17,7 @@ import {
   writeValidationReport
 } from "../services/validation-excel.service";
 import { getBuiltInGlossary } from "../utils/glossary";
-import { protectText, restoreText } from "../utils/protection";
+import { restoreText } from "../utils/protection";
 import { createTranslationBatches } from "../utils/batching";
 import type {
   LanguageOption,
@@ -55,6 +56,43 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     languageSaved: "A preferência é guardada neste dispositivo.",
     officeWarning: "Abra este painel dentro do Microsoft Excel.",
     languagesTitle: "Idiomas",
+    analyse: "Analisar",
+    configure: "Configurar",
+    translate: "Traduzir",
+    review: "Rever",
+    custom: "Glossário personalizado · um par por linha",
+    termHelp: "Use original = tradução. Correspondências exactas são locais. A OpenAI também recebe os termos como orientação.",
+    memory: "Reutilizar traduções aprovadas nesta sessão",
+    forget: "Limpar memória da sessão",
+    forgot: "Memória limpa.",
+    prepare: "Ver estimativa",
+    back: "Voltar",
+    duplicates: "Textos repetidos",
+    outRate: "USD por milhão de tokens de saída",
+    inRate: "USD por milhão de tokens de entrada",
+    charRate: "USD por milhão de caracteres",
+    issuesOnly: "Mostrar apenas avisos e bloqueios",
+    analysis: "{cells} células · {skip} ignoradas\n{unique} textos distintos · {dup} repetições",
+    stats: "{hits} da memória · {matches} do glossário\nTextos para o provedor · {count} ({chars} car.)",
+    basis: "Introduza a tarifa do seu plano. Exclui descontos, franquias e impostos.",
+    tokens: "Aproximação de {input} tokens de entrada e {output} de saída. Assume 4 caracteres por token, com margem para instruções. A factura pode variar.",
+    cost: "Custo estimado · {amount}",
+    unknown: "Tarifa em falta ou inválida. Pode continuar sem estimativa.",
+    invalidTerm: "Verifique a linha {line} do glossário. Use um par único e preserve as variáveis.",
+    quality: "{clean} sem avisos · {warn} a rever · {blocked} bloqueadas",
+    serverFail: "Não foi possível identificar o provedor. Escolha um serviço na configuração.",
+    changed: "O formulário ou a selecção mudou. Volte a analisar antes de aplicar.",
+    confirmDiscard: "Descartar",
+    keep: "Continuar a rever",
+    discard: "Descartar esta revisão e voltar ao início?",
+    local: "Tradução local",
+    nextReview: "Rever e aplicar",
+    selectionMode: "Selecção",
+    formHelp: "Traduza as colunas das folhas escolhidas.",
+    selectionHelp: "As traduções serão escritas nas colunas à direita da selecção.",
+    swap: "Inverter idiomas",
+    tools: "Ferramentas XLSForm",
+    reviewError: "Corrija os campos vazios ou os elementos protegidos antes de aplicar.",
     source: "Origem",
     detectAutomatically: "Detectar automaticamente",
     target: "Destino",
@@ -68,9 +106,8 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     xlsformOptions: "Opções XLSForm",
     useGlossary: "Usar glossário humanitário",
     overwriteExisting: "Substituir traduções existentes",
-    previewBeforeApply: "Rever antes de aplicar",
-    translateSelection: "Traduzir selecção",
-    translateXlsform: "Traduzir XLSForm",
+    translateSelection: "Analisar selecção",
+    translateXlsform: "Analisar XLSForm",
     analyseStructure: "Analisar estrutura",
     referenceValidator: "Comparar com referência",
     referenceTitle: "Comparar com referência",
@@ -168,6 +205,43 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     languageSaved: "This preference is saved on this device.",
     officeWarning: "Open this panel inside Microsoft Excel.",
     languagesTitle: "Languages",
+    analyse: "Analyse",
+    configure: "Configure",
+    translate: "Translate",
+    review: "Review",
+    custom: "Custom glossary · one pair per line",
+    termHelp: "Use original = translation. Exact matches stay local. OpenAI also receives the terms as guidance.",
+    memory: "Reuse approved translations in this session",
+    forget: "Clear session memory",
+    forgot: "Memory cleared.",
+    prepare: "See estimate",
+    back: "Back",
+    duplicates: "Repeated texts",
+    outRate: "USD per million output tokens",
+    inRate: "USD per million input tokens",
+    charRate: "USD per million characters",
+    issuesOnly: "Show warnings and blockers only",
+    analysis: "{cells} cells · {skip} skipped\n{unique} distinct texts · {dup} repeats",
+    stats: "{hits} from memory · {matches} from glossary\nTexts for provider · {count} ({chars} chars)",
+    basis: "Enter your plan rate. Excludes discounts, allowances and taxes.",
+    tokens: "Roughly {input} input and {output} output tokens. Assumes 4 characters per token with an allowance for instructions. Actual charges may vary.",
+    cost: "Estimated cost · {amount}",
+    unknown: "Missing or invalid rate. You can continue without an estimate.",
+    invalidTerm: "Check glossary line {line}. Use a unique pair and preserve variables.",
+    quality: "{clean} clear · {warn} to review · {blocked} blocked",
+    serverFail: "Could not identify the provider. Choose a service in configuration.",
+    changed: "The form or selection changed. Analyse again before applying.",
+    confirmDiscard: "Discard",
+    keep: "Keep reviewing",
+    discard: "Discard this review and start over?",
+    local: "Local translation",
+    nextReview: "Review and apply",
+    selectionMode: "Selection",
+    formHelp: "Translate columns in the selected sheets.",
+    selectionHelp: "Translations will be written to the columns to the right of the selection.",
+    swap: "Swap languages",
+    tools: "XLSForm tools",
+    reviewError: "Fix empty translations or protected elements before applying.",
     source: "Source",
     detectAutomatically: "Detect automatically",
     target: "Target",
@@ -181,9 +255,8 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     xlsformOptions: "XLSForm options",
     useGlossary: "Use humanitarian glossary",
     overwriteExisting: "Replace existing translations",
-    previewBeforeApply: "Review before applying",
-    translateSelection: "Translate selection",
-    translateXlsform: "Translate XLSForm",
+    translateSelection: "Analyse selection",
+    translateXlsform: "Analyse XLSForm",
     analyseStructure: "Analyse structure",
     referenceValidator: "Compare with reference",
     referenceTitle: "Compare with reference",
@@ -418,8 +491,10 @@ function applyInterfaceLanguage(language: InterfaceLanguage): void {
 
   element<HTMLSelectElement>("interface-language").value = language;
   populateLanguages();
+  refreshWorkflow();
   if (document.getElementById("template-primary-language")) populateTemplateLanguages();
 
+  if (stage !== 1) step(stage);
   if (currentPlan && !element("preview-card").classList.contains("hidden")) {
     renderPreview(currentPlan);
   }
@@ -434,7 +509,36 @@ function toggleSettings(forceOpen?: boolean): void {
   button.setAttribute("aria-expanded", String(shouldOpen));
 }
 
+let selectionMode = false;
+let busy = false;
+
+function refreshWorkflow(): void {
+  const source = element<HTMLSelectElement>("source-language");
+  const target = element<HTMLSelectElement>("target-language");
+  const auto = source.querySelector<HTMLOptionElement>('option[value="auto"]');
+  if (auto) auto.disabled = !selectionMode;
+  if (!selectionMode && source.value === "auto") source.value = target.value === "en" ? "pt" : "en";
+  element("form-mode").setAttribute("aria-pressed", String(!selectionMode));
+  element("selection-mode").setAttribute("aria-pressed", String(selectionMode));
+  element("mode-description").textContent = t(selectionMode ? "selectionHelp" : "formHelp");
+  element("sheets").classList.toggle("hidden", selectionMode);
+  element("translate-selection").classList.toggle("hidden", !selectionMode);
+  element("translate-xlsform").classList.toggle("hidden", selectionMode);
+  element("locale-style").parentElement!.classList.toggle("hidden", target.value !== "pt");
+  const swap = element<HTMLButtonElement>("swap");
+  swap.title = t("swap");
+  swap.setAttribute("aria-label", swap.title);
+  swap.disabled = busy || source.value === "auto";
+  const error = source.value === target.value ? t("selectDifferentLanguages")
+    : !selectionMode && !document.querySelector("#sheets input:checked") ? t("selectSheet") : "";
+  element("input-error").textContent = error;
+  element<HTMLButtonElement>(selectionMode ? "translate-selection" : "translate-xlsform").disabled = busy || !!error;
+}
+
 function setBusy(isBusy: boolean): void {
+  busy = isBusy;
+  document.querySelectorAll<HTMLInputElement>("#workflow textarea, #workflow input, #workflow select, #workflow button, #preview-list textarea, #discard-review button, #clear-preview, #interface-language")
+    .forEach(control => { control.disabled = busy; });
   for (const id of [
     "translate-selection",
     "translate-xlsform",
@@ -446,6 +550,10 @@ function setBusy(isBusy: boolean): void {
   ]) {
     const button = document.getElementById(id) as HTMLButtonElement | null;
     if (button) button.disabled = isBusy;
+  }
+  refreshWorkflow();
+  if (currentPlan) {
+    updateSummary(currentPlan);
   }
 }
 
@@ -556,6 +664,7 @@ function showResult(html: string, isError = false): void {
   const message = element("results-message");
   message.className = isError ? "error" : "success";
   message.innerHTML = html;
+  message.scrollIntoView({ block: "nearest" });
 }
 
 function clearResult(): void {
@@ -576,28 +685,142 @@ function localizeWarning(warning: string): string {
   return warning;
 }
 
-async function translatePlan(plan: TranslationPlan): Promise<void> {
+const memory: Memory = new Map();
+const dictionaries = new Map<string, string>();
+const input = (id: string) => element<HTMLInputElement>(id);
+let stage = 1;
+let analysed: TranslationPlan | null = null;
+let quote: Awaited<ReturnType<typeof makeQuote>> | null = null;
+let direction = "";
+
+function step(number: number): void {
+  stage = number;
+  ["scope", "config", "quote"].forEach((id, index) => {
+    element(id).classList.toggle("hidden", number !== index + 1);
+  });
+  element("workflow").classList.toggle("hidden", number === 4);
+  element("tools").classList.toggle("hidden", number !== 1);
+  element("steps").querySelectorAll("li").forEach((li, index) => {
+    if (number === index + 1) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  });
+  if (number === 1) {
+    analysed = null;
+    quote = null;
+    element("repeat-list").replaceChildren();
+    element("discard-review").hidden = true;
+  }
+  if (number === 2 && analysed) {
+    const unique = new Set(analysed.jobs.map(job => job.original)).size;
+    element("analysis").textContent = direction + "\n" + t("analysis", {
+      cells: analysed.jobs.length, skip: analysed.skipped, unique, dup: analysed.jobs.length - unique
+    });
+  }
+  if (number === 3 && quote) showQuote(quote);
+  hideProgress();
+  element("steps").scrollIntoView({ block: "nearest" });
+}
+
+function acceptAnalysis(plan: TranslationPlan): void {
+  if (!plan.jobs.length) throw new Error(t("noEligibleCells"));
+  analysed = plan;
+  direction = input("source-language").value + " → " + input("target-language").value;
+  input("terms").value = dictionaries.get(direction) ?? "";
+  toggleTemplateBuilder(false);
+  toggleReferenceValidator(false);
+  element("validation-results-card").classList.add("hidden");
+  step(2);
+}
+
+async function makeQuote(plan: TranslationPlan) {
   const source = selectedLanguage("source-language");
   const target = selectedLanguage("target-language");
-  if (source.code === target.code) throw new Error(t("selectDifferentLanguages"));
-  if (plan.jobs.length === 0) throw new Error(t("noEligibleCells"));
-
-  const provider = element<HTMLSelectElement>("provider").value as ProviderName;
-  const useGlossary = element<HTMLInputElement>("use-glossary").checked;
-  const glossary = useGlossary ? getBuiltInGlossary(source.code, target.code) : {};
-  const localeStyle = element<HTMLSelectElement>("locale-style").value;
-
-  const tokenMaps = new Map<string, Record<string, string>>();
-  for (const job of plan.jobs) {
-    const protectedValue = protectText(job.original);
-    job.protectedText = protectedValue.text;
-    tokenMaps.set(job.id, protectedValue.tokens);
+  let provider = input("provider").value as ProviderName;
+  let custom: Record<string, string>;
+  try {
+    custom = parseGlossary(input("terms").value);
+  } catch (error) {
+    throw new Error(t("invalidTerm", { line: errorMessage(error) }));
   }
+  if (provider === "auto") {
+    const response = await fetch("/api/providers");
+    if (!response.ok) throw new Error(t("serverFail"));
+    const name = String((await response.json()).defaultProvider).toLowerCase();
+    if (!["openai","deepl","google","microsoft","mock"].includes(name)) throw new Error(t("serverFail"));
+    provider = name as ProviderName;
+  }
+  const builtIn = input("use-glossary").checked ? getBuiltInGlossary(source.code, target.code) : {};
+  const glossary = { ...builtIn, ...(provider === "openai" ? custom : {}) };
+  const style = element<HTMLSelectElement>("locale-style");
+  const localeStyle = target.code === "pt" ? style.value : style.options[2]?.value ?? "";
+  const context = JSON.stringify([direction, provider, localeStyle, builtIn, custom]);
+  const enabled = input("memory").checked;
+  const prepared = prepare(plan.jobs, custom, enabled ? memory.get(context) : undefined);
+  const batches = createTranslationBatches(prepared.requests, BATCH_SIZE, BATCH_CHARACTER_LIMIT);
+  const payloadLength = batches.reduce((size, batch) => size + JSON.stringify({
+    glossary, localeStyle, items: batch.map(job => ({ id: job.id, text: job.protectedText }))
+  }).length, 0);
+  const incoming = Math.ceil(payloadLength / 4) + batches.length * 200;
+  const outgoing = Math.ceil(prepared.characters / 4) + prepared.requests.length * 16;
+  return { ...prepared, provider, source, target, glossary, localeStyle, context, enabled, batches, incoming, outgoing };
+}
 
+function showQuote(data: NonNullable<typeof quote>): void {
+  const { provider, requests, hits, matches, characters, incoming, outgoing } = data;
+  if (input("rate").dataset.provider !== provider) {
+    input("rate").dataset.provider = provider;
+    input("rate").value = "";
+    input("out-rate").value = "";
+  }
+  const tokens = provider === "openai";
+  const free = provider === "mock" || !requests.length;
+  element("quote-title").textContent = requests.length ? provider.toUpperCase() + " · " + direction : t("local");
+  element("stats").textContent = t("stats", { hits, matches, count: requests.length, chars: characters });
+  element("repetitions").hidden = !data.duplicates;
+  const list = element("repeat-list");
+  list.replaceChildren();
+  for (const [text, jobs] of data.groups) {
+    if (jobs.length < 2) continue;
+    const li = document.createElement("li");
+    li.textContent = jobs.length + " × " + text;
+    list.appendChild(li);
+  }
+  element("prices").hidden = free;
+  element("out-label").hidden = !tokens;
+  element("unit").textContent = t(tokens ? "inRate" : "charRate");
+  element("basis").textContent = t("basis") + (tokens ? " " + t("tokens", { input: incoming, output: outgoing }) : "");
+  element("send").textContent = t(requests.length ? "translate" : "nextReview");
+  updateCost();
+}
+
+function updateCost(): void {
+  if (!quote) return;
+  const { provider, incoming, outgoing, characters } = quote;
+  const rate = input("rate").value;
+  const cost = provider === "mock" ? 0 : provider === "openai"
+    ? estimate(incoming, outgoing, rate, input("out-rate").value)
+    : estimate(characters, 0, rate);
+  element("cost").textContent = cost === null ? t("unknown") : t("cost", {
+    amount: cost.toLocaleString(interfaceLanguage, { style: "currency", currency: "USD", maximumFractionDigits: 8 })
+  });
+}
+
+async function runStage(action: () => Promise<void>): Promise<void> {
+  setBusy(true);
+  clearResult();
+  try { await action(); }
+  catch (error) { showError(error); }
+  finally { setBusy(false); }
+}
+
+async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quote>): Promise<void> {
+  const { provider, source, target, glossary, localeStyle, batches, requests } = data;
+  currentProvider = "local";
+  const { tokenMaps } = data;
   let translatedCount = 0;
-  const batches = createTranslationBatches(plan.jobs, BATCH_SIZE, BATCH_CHARACTER_LIMIT);
+
   for (const batch of batches) {
-    showProgress(t("translating"), translatedCount, plan.jobs.length);
+    showProgress(t("translating"), translatedCount, requests.length);
     const response = await translateBatch({
       provider,
       sourceLanguage: source.name,
@@ -612,9 +835,10 @@ async function translatePlan(plan: TranslationPlan): Promise<void> {
 
     const byId = new Map(response.translations.map((item) => [item.id, item.text]));
     for (const job of batch) {
+      translatedCount++;
       const rawTranslation = byId.get(job.id);
       if (typeof rawTranslation !== "string") {
-        job.translated = job.original;
+        job.translated = "";
         job.warnings = [t("providerMissingTranslation")];
         continue;
       }
@@ -624,33 +848,61 @@ async function translatePlan(plan: TranslationPlan): Promise<void> {
       if (restored.missing.length > 0) {
         job.warnings.push(t("couldNotRestore", { items: restored.missing.join(", ") }));
       }
-      translatedCount++;
     }
   }
 
-  showProgress(t("translationComplete"), plan.jobs.length, plan.jobs.length);
-  currentPlan = plan;
-
-  if (element<HTMLInputElement>("preview-before-apply").checked) {
-    renderPreview(plan);
-    hideProgress();
-  } else {
-    await applyCurrentPlan();
+  for (const [text, group] of data.groups) {
+    const first = group[0]!;
+    const local = data.local.get(text);
+    if (local !== undefined) {
+      first.translated = local;
+      first.warnings = validateTranslation(text, local);
+    }
+    for (const job of group.slice(1)) {
+      job.translated = first.translated;
+      job.warnings = [...first.warnings];
+    }
   }
+  currentPlan = plan;
+  step(4);
+  renderPreview(plan);
 }
 
-function renderPreview(plan: TranslationPlan): void {
-  const card = element("preview-card");
-  const list = element("preview-list");
-  list.replaceChildren();
-  const warningCount = plan.jobs.filter((job) => job.warnings.length > 0).length;
+const blockedRows = new Set<number>();
+const warningRows = new Set<number>();
+
+function checkRow(job: TranslationPlan["jobs"][number], index: number): void {
+  if (unsafeTranslation(job.original, job.translated)) blockedRows.add(index);
+  else blockedRows.delete(index);
+  if (job.warnings.length || blockedRows.has(index)) warningRows.add(index);
+  else warningRows.delete(index);
+}
+
+function updateSummary(plan: TranslationPlan): void {
+  const warningCount = warningRows.size;
   element("preview-summary").textContent = t("previewSummary", {
     translations: plan.jobs.length,
     skipped: plan.skipped,
     warnings: warningCount
   });
 
+  const flagged = warningRows.size;
+  element("quality").textContent = t("quality", {
+    clean: plan.jobs.length - flagged, warn: flagged - blockedRows.size, blocked: blockedRows.size
+  });
+  const blocked = blockedRows.size > 0;
+  element("review-error").textContent = blocked ? t("reviewError") : "";
+  element<HTMLButtonElement>("apply-translations").disabled = busy || blocked;
+}
+
+function renderPreview(plan: TranslationPlan): void {
+  const card = element("preview-card");
+  const list = element("preview-list");
+  list.replaceChildren();
+  blockedRows.clear();
+  warningRows.clear();
   plan.jobs.forEach((job, index) => {
+    checkRow(job, index);
     const item = document.createElement("article");
     item.className = "preview-item";
 
@@ -666,43 +918,52 @@ function renderPreview(plan: TranslationPlan): void {
     label.textContent = t("translationLabel");
     const textarea = document.createElement("textarea");
     textarea.value = job.translated;
-    textarea.dataset.index = String(index);
+    const warnings = document.createElement("ul");
+    warnings.className = "warning-list";
+    const refreshWarnings = () => {
+      item.classList.toggle("flagged", blockedRows.has(index) || warningRows.has(index));
+      textarea.setAttribute("aria-invalid", String(blockedRows.has(index)));
+      warnings.replaceChildren(...job.warnings.map(warning => {
+        const li = document.createElement("li");
+        li.textContent = localizeWarning(warning);
+        return li;
+      }));
+    };
     textarea.addEventListener("input", () => {
-      const jobIndex = Number(textarea.dataset.index);
-      const currentJob = currentPlan?.jobs[jobIndex];
-      if (currentJob) {
-        currentJob.translated = textarea.value;
-        currentJob.warnings = validateTranslation(currentJob.original, currentJob.translated);
-      }
+      job.translated = textarea.value;
+      job.warnings = validateTranslation(job.original, job.translated);
+      checkRow(job, index);
+      refreshWarnings();
+      updateSummary(plan);
     });
     label.appendChild(textarea);
 
-    item.append(address, original, label);
-    if (job.warnings.length > 0) {
-      const warnings = document.createElement("ul");
-      warnings.className = "warning-list";
-      for (const warning of job.warnings) {
-        const li = document.createElement("li");
-        li.textContent = localizeWarning(warning);
-        warnings.appendChild(li);
-      }
-      item.appendChild(warnings);
-    }
+    refreshWarnings();
+    item.append(address, original, label, warnings);
     list.appendChild(item);
   });
+  updateSummary(plan);
   card.classList.remove("hidden");
+  element("workflow").classList.add("hidden");
+  card.scrollIntoView({ block: "nearest" });
 }
 
 async function applyCurrentPlan(): Promise<void> {
   if (!currentPlan) throw new Error(t("noPreparedTranslation"));
+  if (currentPlan.jobs.some(job => unsafeTranslation(job.original, job.translated))) {
+    throw new Error(t("reviewError"));
+  }
+  clearResult();
   const source = selectedLanguage("source-language");
   const target = selectedLanguage("target-language");
   showProgress(t("writingExcel"), 0, 1);
+  if (fingerprint(await readPlan()) !== fingerprint(currentPlan)) throw new Error(t("changed"));
   await applyTranslationPlan(currentPlan, {
     sourceLanguage: source.name,
     targetLanguage: target.name,
     provider: currentProvider || element<HTMLSelectElement>("provider").value
   });
+  if (quote?.enabled) remember(memory, quote.context, currentPlan.jobs);
   showProgress(t("appliedSuccessfully"), 1, 1);
   const warningCount = currentPlan.jobs.filter((job) => job.warnings.length > 0).length;
   showResult(
@@ -711,9 +972,8 @@ async function applyCurrentPlan(): Promise<void> {
     `<li>${t("warningsLogged", { count: warningCount })}</li>` +
     `<li>${t("logUpdated")}</li></ul>`
   );
-  currentPlan = null;
-  element("preview-card").classList.add("hidden");
-  window.setTimeout(hideProgress, 800);
+  clearPreview();
+  hideProgress();
 }
 
 function showError(error: unknown): void {
@@ -721,51 +981,39 @@ function showError(error: unknown): void {
   showResult(`<strong>${t("error")}:</strong> ${escapeHtml(errorMessage(error))}`, true);
 }
 
-async function handleSelection(): Promise<void> {
-  setBusy(true);
-  clearResult();
-  try {
-    showProgress(t("readingSelection"), 0, 1);
-    const plan = await collectSelectionPlan(
-      element<HTMLInputElement>("overwrite-existing").checked
-    );
-    await translatePlan(plan);
-  } catch (error) {
-    showError(error);
-  } finally {
-    setBusy(false);
-  }
+async function readPlan(): Promise<TranslationPlan> {
+  if (selectionMode) return collectSelectionPlan(input("overwrite-existing").checked);
+  const source = selectedLanguage("source-language");
+  const target = selectedLanguage("target-language");
+  const sheetNames = [
+    element<HTMLInputElement>("sheet-survey").checked ? "survey" : "",
+    element<HTMLInputElement>("sheet-choices").checked ? "choices" : "",
+    element<HTMLInputElement>("sheet-settings").checked ? "settings" : ""
+  ].filter(Boolean);
+  if (sheetNames.length === 0) throw new Error(t("selectSheet"));
+  if (source.code === "auto") throw new Error(t("automaticXlsformSource"));
+
+  return collectXLSFormPlan({
+    sheetNames,
+    sourceHeaderLanguage: source.headerName,
+    sourceLanguageCode: source.code,
+    targetHeaderLanguage: target.headerName,
+    targetLanguageCode: target.code,
+    overwriteExisting: element<HTMLInputElement>("overwrite-existing").checked
+  });
 }
 
-async function handleXLSForm(): Promise<void> {
-  setBusy(true);
-  clearResult();
-  try {
-    const source = selectedLanguage("source-language");
-    const target = selectedLanguage("target-language");
-    const sheetNames = [
-      element<HTMLInputElement>("sheet-survey").checked ? "survey" : "",
-      element<HTMLInputElement>("sheet-choices").checked ? "choices" : "",
-      element<HTMLInputElement>("sheet-settings").checked ? "settings" : ""
-    ].filter(Boolean);
-    if (sheetNames.length === 0) throw new Error(t("selectSheet"));
-    if (source.code === "auto") throw new Error(t("automaticXlsformSource"));
+function fingerprint(plan: TranslationPlan): string {
+  return JSON.stringify([plan.mode, plan.columns, plan.jobs.map(job => [
+    job.id, job.original, job.sourceRowIndex, job.sourceColumnIndex, job.targetRowIndex, job.targetColumnIndex
+  ])]);
+}
 
-    showProgress(t("analysingXlsform"), 0, 1);
-    const plan = await collectXLSFormPlan({
-      sheetNames,
-      sourceHeaderLanguage: source.headerName,
-      sourceLanguageCode: source.code,
-      targetHeaderLanguage: target.headerName,
-      targetLanguageCode: target.code,
-      overwriteExisting: element<HTMLInputElement>("overwrite-existing").checked
-    });
-    await translatePlan(plan);
-  } catch (error) {
-    showError(error);
-  } finally {
-    setBusy(false);
-  }
+function analyse(): Promise<void> {
+  return runStage(async () => {
+    showProgress(t(selectionMode ? "readingSelection" : "analysingXlsform"));
+    acceptAnalysis(await readPlan());
+  });
 }
 
 async function analyseXLSForm(): Promise<void> {
@@ -928,7 +1176,13 @@ function escapeHtml(value: string): string {
 }
 
 function clearPreview(): void {
+  step(1);
+  input("issues-only").checked = false;
+  element("preview-list").classList.remove("filtered");
+  element("workflow").classList.remove("hidden");
   currentPlan = null;
+  blockedRows.clear();
+  warningRows.clear();
   element("preview-card").classList.add("hidden");
   element("preview-list").replaceChildren();
 }
@@ -944,8 +1198,46 @@ Office.onReady((info) => {
     if (language === "pt" || language === "en") applyInterfaceLanguage(language);
   });
 
-  element<HTMLButtonElement>("translate-selection").addEventListener("click", handleSelection);
-  element<HTMLButtonElement>("translate-xlsform").addEventListener("click", handleXLSForm);
+  step(1);
+  element("workflow").addEventListener("change", refreshWorkflow);
+  element("terms").addEventListener("input", () => dictionaries.set(direction, input("terms").value));
+  element("provider").addEventListener("change", () => {
+    input("rate").value = "";
+    input("out-rate").value = "";
+  });
+  element("forget").addEventListener("click", () => {
+    memory.clear();
+    element("memory-status").textContent = t("forgot");
+  });
+  element("prepare").addEventListener("click", () => runStage(async () => {
+    if (!analysed) return;
+    quote = await makeQuote(analysed);
+    element("memory-status").textContent = "";
+    step(3);
+  }));
+  element("send").addEventListener("click", () => runStage(async () => {
+    if (analysed && quote) await translatePlan(analysed, quote);
+  }));
+  element("back-config").addEventListener("click", () => { clearResult(); step(2); });
+  element("back-scope").addEventListener("click", () => { clearResult(); step(1); });
+  element("prices").addEventListener("input", updateCost);
+  element("issues-only").addEventListener("change", () => {
+    element("preview-list").classList.toggle("filtered", input("issues-only").checked);
+  });
+  for (const id of ["form-mode", "selection-mode"]) {
+    element(id).addEventListener("click", () => {
+      selectionMode = id === "selection-mode";
+      refreshWorkflow();
+    });
+  }
+  element("swap").addEventListener("click", () => {
+    const source = element<HTMLSelectElement>("source-language");
+    const target = element<HTMLSelectElement>("target-language");
+    [source.value, target.value] = [target.value, source.value];
+    refreshWorkflow();
+  });
+  element<HTMLButtonElement>("translate-selection").addEventListener("click", analyse);
+  element<HTMLButtonElement>("translate-xlsform").addEventListener("click", analyse);
   element<HTMLButtonElement>("validate-xlsform").addEventListener("click", analyseXLSForm);
   element<HTMLButtonElement>("toggle-reference-validator").addEventListener("click", () => toggleReferenceValidator());
   element<HTMLButtonElement>("close-reference-validator").addEventListener("click", () => toggleReferenceValidator(false));
@@ -969,7 +1261,16 @@ Office.onReady((info) => {
       setBusy(false);
     }
   });
-  element<HTMLButtonElement>("clear-preview").addEventListener("click", clearPreview);
+  element<HTMLButtonElement>("clear-preview").addEventListener("click", () => {
+    element("discard-review").hidden = !element("discard-review").hidden;
+  });
+  element("confirm-discard").addEventListener("click", () => {
+    clearResult();
+    clearPreview();
+  });
+  element("keep-review").addEventListener("click", () => {
+    element("discard-review").hidden = true;
+  });
 
   if (info.host !== Office.HostType.Excel) {
     element("office-warning").classList.remove("hidden");
