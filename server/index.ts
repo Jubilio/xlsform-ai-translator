@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { providerFailure } from "./utils/provider-error.js";
 import path from "node:path";
 import express from "express";
 import rateLimit from "express-rate-limit";
@@ -95,12 +96,13 @@ app.post("/api/translate", async (request, response) => {
     return response.json({ ...output, credentialSource: usingUserCredentials ? "user" : "server" });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`[translate:${selectedProvider}] ${message}`);
+    const reason = providerFailure(message);
+    console.error("[translate]", reason);
     return response.status(502).json({
       error: usingUserCredentials
         ? "A tradução falhou com a chave fornecida. Confirme a chave, créditos, região e permissões do provedor."
         : "O provedor configurado no servidor não conseguiu concluir a tradução.",
-      details: message,
+      reason,
       code: usingUserCredentials ? "USER_CREDENTIALS_FAILED" : "SERVER_PROVIDER_FAILED",
       provider: selectedProvider,
       allowUserKey: !usingUserCredentials && selectedProvider !== "mock"

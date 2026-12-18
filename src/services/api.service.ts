@@ -2,7 +2,7 @@ import type { ProviderName, TranslationRequest, TranslationResponse, UserCredent
 
 interface ErrorPayload {
   error?: string;
-  details?: string;
+  reason?: string;
   code?: string;
   provider?: ProviderName;
   allowUserKey?: boolean;
@@ -30,10 +30,21 @@ async function postTranslation(request: TranslationRequest): Promise<Response> {
   });
 }
 
+const failures: Record<string, [string, string]> = {
+  MODEL_UNAVAILABLE: ["Modelo indisponível. Actualize o modelo no servidor.", "Model unavailable. Update the server model."],
+  QUOTA: ["Quota esgotada. Verifique o saldo ou escolha outro provedor.", "Quota exhausted. Check your balance or choose another provider."],
+  ACCESS_DENIED: ["Acesso negado. Verifique a activação do serviço e as permissões da chave.", "Access denied. Check service activation and key permissions."],
+  NOT_CONFIGURED: ["Configuração incompleta. Verifique a chave e, para Azure, a região.", "Incomplete configuration. Check the key and, for Azure, the region."],
+  RATE_LIMIT: ["Limite de pedidos atingido. Tente mais tarde.", "Rate limit reached. Try again later."],
+  TIMEOUT: ["Tempo de resposta excedido.", "The request timed out."]
+};
+
 async function parseResponse(response: Response): Promise<TranslationResponse> {
   const payload = await response.json().catch(() => ({})) as ErrorPayload & Partial<TranslationResponse>;
   if (!response.ok) {
-    const error = new Error(payload.error || `HTTP ${response.status}`) as Error & { payload?: ErrorPayload };
+    const description = failures[payload.reason ?? ""]?.[document.documentElement.lang === "en" ? 1 : 0];
+    const message = description ? `${payload.provider ?? "API"} · ${description}` : payload.error;
+    const error = new Error(message || `HTTP ${response.status}`) as Error & { payload?: ErrorPayload };
     error.payload = payload;
     throw error;
   }
@@ -55,7 +66,7 @@ export async function translateBatch(request: TranslationRequest): Promise<Trans
       window.dispatchEvent(new CustomEvent("xlsform-api-key-required", {
         detail: { provider: payload.provider, message: payload.error }
       }));
-      throw new Error(payload.error || "A chave do servidor falhou. Configure uma chave pessoal nas definições e tente novamente.");
+      throw error;
     }
 
     return await parseResponse(await postTranslation({

@@ -53,7 +53,7 @@ DEEPL_API_URL=https://api.deepl.com/v2/translate
 ```env
 TRANSLATION_PROVIDER=openai
 OPENAI_API_KEY=SUA_CHAVE
-OPENAI_MODEL=gpt-5-mini
+OPENAI_MODEL=gpt-5.4-mini
 OPENAI_BASE_URL=https://api.openai.com/v1
 ```
 

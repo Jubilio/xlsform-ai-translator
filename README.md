@@ -210,7 +210,7 @@ Edite `.env` e escolha um provedor padrão.
 ```env
 TRANSLATION_PROVIDER=openai
 OPENAI_API_KEY=coloque_a_chave_aqui
-OPENAI_MODEL=gpt-5-mini
+OPENAI_MODEL=gpt-5.4-mini
 ```
 
 A chave é utilizada apenas pelo backend. `OPENAI_MODEL` pode ser alterado para outro modelo compatível disponível na conta utilizada.
