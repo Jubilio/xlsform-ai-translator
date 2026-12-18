@@ -131,13 +131,37 @@
       <div id="config" class="hidden">
         <h2 data-i18n="configure"></h2>
         <p id="analysis" class="metrics"></p>
-        <button class="button primary" id="free-start" data-i18n="startFree"></button>
-        <p class="muted" id="free-hint" data-i18n="freeHint"></p>
-        <details id="direct-openai">
-          <summary data-i18n="personalTitle"></summary>
-          <p class="muted" data-i18n="personalRoute"></p>
-          <label><span data-i18n="personalInput"></span>
+        <fieldset class="service-choice" id="service-choice">
+          <legend data-i18n="serviceLegend"></legend>
+          <label class="service-option" id="service-free">
+            <input type="radio" name="service-mode" value="free" />
+            <span><strong data-i18n="freeTitle"></strong><span class="small muted" id="free-hint" data-i18n="freeHint"></span></span>
+          </label>
+          <label class="service-option">
+            <input type="radio" name="service-mode" value="server" />
+            <span><strong data-i18n="serverTitle"></strong><span class="small muted" data-i18n="serverHint"></span></span>
+          </label>
+          <label class="service-option">
+            <input type="radio" name="service-mode" value="personal" />
+            <span><strong data-i18n="personalTitle"></strong><span class="small muted" data-i18n="personalHint"></span></span>
+          </label>
+        </fieldset>
+        <div id="server-panel" class="service-panel" hidden>
+          <label><span data-i18n="provider">Provedor</span>
+            <select id="provider"></select>
+          </label>
+          <p id="server-status" class="small muted" role="status"></p>
+        </div>
+        <div id="personal-panel" class="service-panel" hidden>
+          <label><span data-i18n="provider">Provedor</span>
+            <select id="personal-provider"></select>
+          </label>
+          <p class="small muted" id="personal-route"></p>
+          <label><span id="direct-key-label" data-i18n="personalInput"></span>
             <input type="password" id="direct-key" maxlength="500" autocomplete="off" spellcheck="false" />
+          </label>
+          <label id="direct-region-row" hidden><span data-i18n="azureRegion"></span>
+            <input id="direct-region" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="e.g. eastus" />
           </label>
           <details id="key-storage">
             <summary data-i18n="storageTitle"></summary>
@@ -149,31 +173,11 @@
             <button class="button secondary" id="key-unlock" data-i18n="unlockLocal" hidden></button>
             <button class="button ghost" id="key-delete" data-i18n="deleteLocal" hidden></button>
           </details>
-          <p class="muted" data-i18n="testCost"></p>
+          <p class="small muted" data-i18n="testCost"></p>
           <button class="button secondary" id="key-test" data-i18n="testKey"></button>
           <p id="key-result" role="status" aria-live="polite"></p>
-          <button class="button primary" id="personal-start" data-i18n="personalStart"></button>
-        </details>
-        <details id="provider-options">
-          <summary data-i18n="otherProviders"></summary>
-      <label>
-        <span data-i18n="provider">Provedor</span>
-        <select id="provider">
-          <option value="auto" data-i18n="providerServer">Configurado no servidor</option>
-          <option value="mymemory" data-i18n="freeProvider">MyMemory · grátis sem chave</option>
-          <option value="openai">OpenAI</option>
-          <option value="anthropic">Anthropic Claude</option>
-          <option value="gemini">Google Gemini</option>
-          <option value="compatible" data-i18n="compatibleProvider">Compatível OpenAI (OpenRouter, Mistral, Ollama…)</option>
-          <option value="deepl">DeepL</option>
-          <option value="microsoft">Microsoft Translator</option>
-          <option value="google">Google Cloud Translation</option>
-          <option value="libretranslate">LibreTranslate</option>
-          <option value="mock" data-i18n="providerDemo">Demonstração sem API</option>
-        </select>
-      </label>
-          <button class="button secondary" id="prepare" data-i18n="prepare"></button>
-        </details>
+        </div>
+        <button class="button primary" id="prepare" data-i18n="prepare"></button>
         <details id="extra-options">
           <summary data-i18n="extraOptions"></summary>
       <label>

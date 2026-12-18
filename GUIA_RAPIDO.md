@@ -9,7 +9,7 @@ Para mudar sem repetir a análise, clique em **Continuar grátis com MyMemory** 
 ## Tradução gratuita sem chave
 
 1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
-2. Em **Configurar**, clique em **Continuar grátis com MyMemory**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
+2. Em **Configurar**, escolha **Grátis · MyMemory** e clique em **Continuar**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
 3. Confira os textos pendentes e o custo zero no resumo. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
 4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
 
@@ -29,7 +29,7 @@ O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5
 1. Abra `examples\sample-xlsform.xlsx`.
 2. No separador **Base/Home**, clique em **Traduzir XLSForm**.
 3. Escolha inglês como origem e português como destino. Marque as folhas e clique em **Analisar XLSForm**.
-4. Abra **OpenAI, outros serviços e demonstração**, escolha **Demonstração sem API** e clique em **Continuar com este serviço**.
+4. Escolha **Serviço do servidor**, seleccione **Demonstração sem API** e clique em **Continuar**.
 5. Confira a contagem de repetições e clique em **Traduzir**.
 6. Reveja as propostas e clique em **Aplicar traduções**. O modo de demonstração pode acrescentar a marca `[DEMO PT]`.
 

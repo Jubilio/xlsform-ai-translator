@@ -95,3 +95,25 @@ it("sends the server access code from this session when one is set", async () =>
   await translateBatch(request);
   expect(fetch.mock.calls[0]?.[1].headers["X-Access-Code"]).toBe("team-code");
 });
+
+it("accepts a personal key for providers other than OpenAI", async () => {
+  const claude = { ...direct, provider: "anthropic" as const };
+  const fetch = setup().mockReset().mockResolvedValueOnce(Response.json({
+    provider: "anthropic", credentialSource: "user", translations: [{ id: "A1", text: "Água" }]
+  }));
+  await expect(translateBatch(claude)).resolves.toMatchObject({ provider: "anthropic", credentialSource: "user" });
+  expect(JSON.parse(fetch.mock.calls[0]![1].body).provider).toBe("anthropic");
+});
+
+it("rejects a personal answer that came from a different provider", async () => {
+  setup().mockReset().mockResolvedValueOnce(Response.json({
+    provider: "openai", credentialSource: "user", translations: [{ id: "A1", text: "Água" }]
+  }));
+  await expect(translateBatch({ ...direct, provider: "gemini" })).rejects.toThrow("chave pessoal");
+});
+
+it("never sends a personal-only request for the free or demo services", async () => {
+  const fetch = setup().mockReset();
+  await expect(translateBatch({ ...direct, provider: "mock" })).rejects.toThrow();
+  expect(fetch).not.toHaveBeenCalled();
+});
