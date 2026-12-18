@@ -1,4 +1,13 @@
 <p align="center">
+
+## Tradução gratuita sem chave
+
+1. Escolha idiomas explícitos, por exemplo inglês e português, e analise as folhas ou a selecção.
+2. Em **Configurar**, escolha **MyMemory · grátis sem chave**. As correspondências exactas do glossário personalizado têm prioridade sobre o glossário integrado e a memória.
+3. Confira os textos pendentes e o custo zero em **Ver estimativa**. Só ao clicar em **Traduzir** o painel envia os segmentos pendentes directamente ao MyMemory, pela Internet, sem chave ou conta. A consulta usa uma URL que pode ficar registada no serviço ou em proxies. Não use dados pessoais ou confidenciais.
+4. Reveja o resultado antes de gravar. A variante regional não é garantida. O suplemento não muda automaticamente de serviço.
+
+O [limite anónimo](https://mymemory.translated.net/doc/usagelimits.php) é de 5.000 caracteres por dia e pode ser partilhado por utilizadores na mesma rede. A estimativa não conhece a quota restante. O painel divide textos longos entre palavras para respeitar o [limite de 500 bytes](https://mymemory.translated.net/doc/spec.php). Uma palavra maior requer edição ou outro provedor.
   <img src="assets/icon-80.png" alt="XLSForm AI Translator icon" width="96" />
 </p>
 

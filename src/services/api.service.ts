@@ -1,3 +1,4 @@
+import { translateFree } from "./mymemory.service";
 import type { ProviderName, TranslationRequest, TranslationResponse, UserCredentials } from "../types";
 
 interface ErrorPayload {
@@ -9,7 +10,7 @@ interface ErrorPayload {
 }
 
 function readUserCredentials(provider: ProviderName | undefined): UserCredentials | undefined {
-  if (!provider || provider === "auto" || provider === "mock") return undefined;
+  if (!provider || provider === "mymemory" || provider === "auto" || provider === "mock") return undefined;
   try {
     const apiKey = window.sessionStorage.getItem(`xlsform-api-key-${provider}`)?.trim() || "";
     const region = provider === "microsoft"
@@ -62,6 +63,9 @@ async function parseResponse(response: Response): Promise<TranslationResponse> {
 }
 
 export async function translateBatch(request: TranslationRequest): Promise<TranslationResponse> {
+  if (request.provider === "mymemory") {
+    return translateFree(request, document.documentElement.lang === "en");
+  }
   try {
     return await parseResponse(await postTranslation(request));
   } catch (error) {

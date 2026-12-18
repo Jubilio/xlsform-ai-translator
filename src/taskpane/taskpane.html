@@ -127,6 +127,7 @@
         <span data-i18n="provider">Provedor</span>
         <select id="provider">
           <option value="auto" data-i18n="providerServer">Configurado no servidor</option>
+          <option value="mymemory" data-i18n="freeProvider">MyMemory · grátis sem chave</option>
           <option value="openai">OpenAI</option>
           <option value="deepl">DeepL</option>
           <option value="microsoft">Microsoft Translator</option>
@@ -154,6 +155,7 @@
           <label id="out-label"><span data-i18n="outRate"></span><input type="number" min="0" step="any" id="out-rate" /></label>
           <p class="muted" id="basis"></p>
         </div>
+        <p id="free-notice" class="notice warning" hidden data-i18n="freeNotice"></p>
         <p id="cost" role="status"></p>
         <button class="button primary" id="send" data-i18n="translate"></button>
         <button class="button ghost" id="back-config" data-i18n="back"></button>

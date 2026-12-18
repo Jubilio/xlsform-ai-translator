@@ -102,6 +102,10 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     localeProfessional: "Neutra/profissional",
     provider: "Provedor",
     providerServer: "Configurado no servidor",
+    freeProvider: "MyMemory · grátis sem chave",
+    freeNotice: "Ao traduzir, envia os textos directamente ao MyMemory pela Internet. Não envie dados pessoais ou confidenciais. Limite anónimo de 5.000 caracteres por dia. A variante regional não é garantida.",
+    freeSource: "O MyMemory requer um idioma de origem. Volte à análise e escolha o idioma.",
+    freeLimit: "O pedido excede 5.000 caracteres. Seleccione menos células ou escolha outro provedor.",
     providerDemo: "Demonstração sem API",
     xlsformOptions: "Opções XLSForm",
     useGlossary: "Usar glossário humanitário",
@@ -251,6 +255,10 @@ const I18N: Record<InterfaceLanguage, TranslationDictionary> = {
     localeProfessional: "Neutral/professional",
     provider: "Provider",
     providerServer: "Configured on the server",
+    freeProvider: "MyMemory · free without a key",
+    freeNotice: "Translating sends text directly to MyMemory online. Do not send personal or confidential data. Anonymous limit of 5,000 characters per day. Regional variants are not guaranteed.",
+    freeSource: "MyMemory needs a source language. Go back to analysis and select one.",
+    freeLimit: "Over 5,000 characters. Select fewer cells or choose another provider.",
     providerDemo: "Demo without API",
     xlsformOptions: "XLSForm options",
     useGlossary: "Use humanitarian glossary",
@@ -758,8 +766,11 @@ async function makeQuote(plan: TranslationPlan) {
   const localeStyle = target.code === "pt" ? style.value : style.options[2]?.value ?? "";
   const context = JSON.stringify([direction, provider, localeStyle, builtIn, custom]);
   const enabled = input("memory").checked;
-  const prepared = prepare(plan.jobs, custom, enabled ? memory.get(context) : undefined);
-  const batches = createTranslationBatches(prepared.requests, BATCH_SIZE, BATCH_CHARACTER_LIMIT);
+  const free = provider === "mymemory";
+  const prepared = prepare(plan.jobs, free ? { ...builtIn, ...custom } : custom, enabled ? memory.get(context) : undefined);
+  if (free && prepared.requests.length && source.code === "auto") throw new Error(t("freeSource"));
+  if (free && prepared.characters > 5000) throw new Error(t("freeLimit"));
+  const batches = createTranslationBatches(prepared.requests, free ? 3 : BATCH_SIZE, BATCH_CHARACTER_LIMIT);
   const payloadLength = batches.reduce((size, batch) => size + JSON.stringify({
     glossary, localeStyle, items: batch.map(job => ({ id: job.id, text: job.protectedText }))
   }).length, 0);
@@ -776,7 +787,8 @@ function showQuote(data: NonNullable<typeof quote>): void {
     input("out-rate").value = "";
   }
   const tokens = provider === "openai";
-  const free = provider === "mock" || !requests.length;
+  const free = provider === "mock" || provider === "mymemory" || !requests.length;
+  element("free-notice").hidden = provider !== "mymemory" || !requests.length;
   element("quote-title").textContent = requests.length ? provider.toUpperCase() + " · " + direction : t("local");
   element("stats").textContent = t("stats", { hits, matches, count: requests.length, chars: characters });
   element("repetitions").hidden = !data.duplicates;
@@ -800,7 +812,7 @@ function updateCost(): void {
   if (!quote) return;
   const { provider, incoming, outgoing, characters } = quote;
   const rate = input("rate").value;
-  const cost = provider === "mock" ? 0 : provider === "openai"
+  const cost = provider === "mock" || provider === "mymemory" ? 0 : provider === "openai"
     ? estimate(incoming, outgoing, rate, input("out-rate").value)
     : estimate(characters, 0, rate);
   element("cost").textContent = cost === null ? t("unknown") : t("cost", {
@@ -824,6 +836,7 @@ async function translatePlan(plan: TranslationPlan, data: NonNullable<typeof quo
 
   for (const batch of batches) {
     showProgress(t("translating"), translatedCount, requests.length);
+    if (provider === "mymemory") element("progress-card").scrollIntoView({ block: "nearest" });
     const response = await translateBatch({
       provider,
       sourceLanguage: source.name,
