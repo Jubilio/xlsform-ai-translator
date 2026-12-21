@@ -60,6 +60,16 @@ A memória opcional reutiliza traduções aplicadas sem avisos nem versões cont
 
 ## Usar uma chave pessoal
 
+### Exemplo no Excel com a OpenAI
+
+O GIF usa uma **chave fictícia** para mostrar a resposta a uma chave inválida e, separadamente, como guardar uma cópia cifrada. Com a sua chave, aguarde **Teste concluído** antes de guardar. Se o teste falhar, [verifique a causa](#resolver-erros) e tente novamente.
+
+![No Excel, seleccionar A minha chave e OpenAI, testar a chave, criar uma senha local e localizar Desbloquear chave](docs/images/openai-chave-pessoal.gif)
+
+[Abrir o GIF em tamanho original](docs/images/openai-chave-pessoal.gif)
+
+### Configurar e reutilizar a chave
+
 1. Na etapa 2, escolha **A minha chave** e seleccione OpenAI, Anthropic Claude, Google Gemini, Compatível OpenAI, DeepL, Microsoft Translator, Google Cloud Translation ou LibreTranslate.
 2. Introduza a chave no campo **Chave de API**. Para Microsoft Translator, preencha também **Região do Azure**.
 3. Clique em **Testar chave**. O teste traduz apenas «Water», sem dados do livro, e pode gerar um pequeno custo. Confira a resposta antes de continuar.
